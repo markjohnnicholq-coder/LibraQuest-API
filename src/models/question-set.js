@@ -5,6 +5,7 @@ module.exports = (sequelize, DataTypes) =>
     'QuestionSet',
     {
       set_id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+      host_id: { type: DataTypes.INTEGER },
       title: { type: DataTypes.STRING(80), allowNull: false },
       description: { type: DataTypes.TEXT },
       subject: { type: DataTypes.STRING(50) },
