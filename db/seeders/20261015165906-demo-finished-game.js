@@ -1,121 +1,109 @@
 'use strict';
 
+// One LibraQuest game that has ended, so GET /results has something to report.
+//
+// Awkward cases, on purpose:
+//   - a tie: BeaBookworm and CarloSmart both finish with 120 stars, by different paths
+//   - a wrong answer that still completes: Bea misses question 3 but answered every
+//     question, so she completed (README: incorrect answers still count)
+//   - a player who left early: DianaRacer answers question 1, then drops out
+//   - an account that never joined a game: Evan Cruz (2099-0006)
+//
+// Stars: each player's total_stars is the sum of their answers' stars_earned.
+
+const JOIN_CODE = '482913';
+const SET_TITLE = 'Dewey Decimal & Library Basics';
+
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up(queryInterface, Sequelize) {
-    // Idempotency: if already seeded, do nothing
-    const [existing] = await queryInterface.sequelize.query(
-      `SELECT session_id FROM game_sessions WHERE join_code = '482913' LIMIT 1;`
+  async up(queryInterface) {
+    const sequelize = queryInterface.sequelize;
+
+    // Already seeded? Then do nothing, so db:seed can run twice safely.
+    const [existing] = await sequelize.query(
+      'SELECT session_id FROM game_sessions WHERE join_code = :code',
+      { replacements: { code: JOIN_CODE } }
     );
-    if (existing && existing.length > 0) {
-      return;
-    }
+    if (existing.length > 0) return;
 
-    // 1. Fetch user IDs dynamically (Rule 30: Do Not Guess Generated IDs)
-    const [users] = await queryInterface.sequelize.query(
-      `SELECT user_id, school_id FROM users WHERE school_id IN ('2099-0001', '2099-0002', '2099-0003', '2099-0004', '2099-0005');`
+    // 1. Find the parents that earlier seeders created. Never type an ID.
+    const [users] = await sequelize.query(
+      `SELECT user_id, school_id FROM users
+        WHERE school_id IN ('2099-0001', '2099-0002', '2099-0003', '2099-0004', '2099-0005')`
     );
-    const userMap = {};
-    users.forEach((u) => {
-      userMap[u.school_id] = u.user_id;
-    });
+    const userId = Object.fromEntries(users.map((u) => [u.school_id, u.user_id]));
 
-    const hostId = userMap['2099-0001'];
-    const alexId = userMap['2099-0002'];
-    const beaId = userMap['2099-0003'];
-    const carloId = userMap['2099-0004'];
-    const dianaId = userMap['2099-0005'];
-
-    // 2. Insert question_sets
-    const [setResult] = await queryInterface.sequelize.query(
-      `INSERT INTO question_sets (title, description, subject, grade_level, created_at)
-       VALUES ('Dewey Decimal & Library Basics', 'Foundational library classification questions', 'Library Science', 'College', NOW())
-       RETURNING set_id;`
+    const [[set]] = await sequelize.query(
+      'SELECT set_id FROM question_sets WHERE title = :title',
+      { replacements: { title: SET_TITLE } }
     );
-    const setId = setResult[0].set_id;
-
-    // 3. Insert questions
-    const [qResults] = await queryInterface.sequelize.query(
-      `INSERT INTO questions (set_id, question_text, type, choices, correct_index, time_limit_sec, created_at)
-       VALUES
-       (${setId}, 'Which Dewey Decimal 100s section represents Philosophy and Psychology?', 'multiple_choice', '["100", "200", "300", "500"]', 0, 30, NOW()),
-       (${setId}, 'What is the primary purpose of the Online Public Access Catalog (OPAC)?', 'multiple_choice', '["Search library holdings", "Borrow money", "Reserve cafeteria food", "Print ID cards"]', 0, 30, NOW()),
-       (${setId}, 'Where can students find localized Philippine historical documents in the library?', 'multiple_choice', '["Filipiniana Section", "General Fiction", "Science Lab", "Archives only in Manila"]', 0, 30, NOW())
-       RETURNING question_id;`
+    const [questions] = await sequelize.query(
+      'SELECT question_id FROM questions WHERE set_id = :setId ORDER BY question_id',
+      { replacements: { setId: set.set_id } }
     );
-    const question1Id = qResults[0].question_id;
+    const [q1, q2, q3] = questions.map((q) => q.question_id);
 
-    // 4. Insert finished game_session (Rule 29: closed session with 6-digit join_code and ended_at)
-    const [sessionResult] = await queryInterface.sequelize.query(
-      `INSERT INTO game_sessions (host_id, question_set_id, join_code, status, started_at, ended_at, created_at)
-       VALUES (${hostId}, ${setId}, '482913', 'CLOSED', '2026-10-15 08:00:00+00', '2026-10-15 08:25:00+00', NOW())
-       RETURNING session_id;`
-    );
-    const sessionId = sessionResult[0].session_id;
-
-    // 5. Insert players: 3 completed players, 1 incomplete player, plus a tie for podium
-    const [playerResults] = await queryInterface.sequelize.query(
-      `INSERT INTO players (session_id, user_id, nickname, total_stars, finished_at, joined_at)
-       VALUES
-       (${sessionId}, ${alexId}, 'AlexSpeed', 150, '2026-10-15 08:24:10+00', '2026-10-15 08:00:05+00'),
-       (${sessionId}, ${beaId}, 'BeaBookworm', 120, '2026-10-15 08:24:40+00', '2026-10-15 08:00:10+00'),
-       (${sessionId}, ${carloId}, 'CarloSmart', 120, '2026-10-15 08:24:55+00', '2026-10-15 08:00:15+00'),
-       (${sessionId}, ${dianaId}, 'DianaRacer', 30, NULL, '2026-10-15 08:01:00+00')
-       RETURNING player_id, nickname;`
-    );
-
-    const alexPlayerId = playerResults.find((p) => p.nickname === 'AlexSpeed').player_id;
-    const beaPlayerId = playerResults.find((p) => p.nickname === 'BeaBookworm').player_id;
-    const carloPlayerId = playerResults.find((p) => p.nickname === 'CarloSmart').player_id;
-    const dianaPlayerId = playerResults.find((p) => p.nickname === 'DianaRacer').player_id;
-
-    // 6. Insert answers
-    await queryInterface.bulkInsert('answers', [
+    // 2. A game that has ended: CLOSED, with ended_at filled in.
+    await queryInterface.bulkInsert('game_sessions', [
       {
-        player_id: alexPlayerId,
-        question_id: question1Id,
-        choice_index: 0,
-        time_taken: 4.5,
-        correct: true,
-        stars_earned: 50,
-        created_at: new Date(),
-      },
-      {
-        player_id: beaPlayerId,
-        question_id: question1Id,
-        choice_index: 0,
-        time_taken: 6.2,
-        correct: true,
-        stars_earned: 40,
-        created_at: new Date(),
-      },
-      {
-        player_id: carloPlayerId,
-        question_id: question1Id,
-        choice_index: 0,
-        time_taken: 6.2,
-        correct: true,
-        stars_earned: 40,
-        created_at: new Date(),
-      },
-      {
-        player_id: dianaPlayerId,
-        question_id: question1Id,
-        choice_index: 1,
-        time_taken: 15.0,
-        correct: false,
-        stars_earned: 0,
+        host_id: userId['2099-0001'],
+        question_set_id: set.set_id,
+        join_code: JOIN_CODE,
+        status: 'CLOSED',
+        started_at: new Date('2026-10-15T08:00:00Z'),
+        ended_at: new Date('2026-10-15T08:25:00Z'),
         created_at: new Date(),
       },
     ]);
+    const [[session]] = await sequelize.query(
+      'SELECT session_id FROM game_sessions WHERE join_code = :code',
+      { replacements: { code: JOIN_CODE } }
+    );
+
+    // 3. The players. finished_at set = completed; DianaRacer left, so hers is null.
+    await queryInterface.bulkInsert('players', [
+      { session_id: session.session_id, user_id: userId['2099-0002'], nickname: 'AlexSpeed',   total_stars: 150, finished_at: new Date('2026-10-15T08:24:10Z'), joined_at: new Date('2026-10-15T08:00:05Z') },
+      { session_id: session.session_id, user_id: userId['2099-0003'], nickname: 'BeaBookworm', total_stars: 120, finished_at: new Date('2026-10-15T08:24:40Z'), joined_at: new Date('2026-10-15T08:00:10Z') },
+      { session_id: session.session_id, user_id: userId['2099-0004'], nickname: 'CarloSmart',  total_stars: 120, finished_at: new Date('2026-10-15T08:24:55Z'), joined_at: new Date('2026-10-15T08:00:15Z') },
+      { session_id: session.session_id, user_id: userId['2099-0005'], nickname: 'DianaRacer',  total_stars: 30,  finished_at: null,                              joined_at: new Date('2026-10-15T08:01:00Z') },
+    ]);
+    const [players] = await sequelize.query(
+      'SELECT player_id, nickname FROM players WHERE session_id = :sessionId',
+      { replacements: { sessionId: session.session_id } }
+    );
+    const playerId = Object.fromEntries(players.map((p) => [p.nickname, p.player_id]));
+
+    // 4. Their answers. Faster correct answers earn more stars; wrong answers earn none.
+    const answer = (nickname, questionId, choiceIndex, timeTaken, correct, stars) => ({
+      player_id: playerId[nickname],
+      question_id: questionId,
+      choice_index: choiceIndex,
+      time_taken: timeTaken,
+      correct,
+      stars_earned: stars,
+      created_at: new Date(),
+    });
+
+    await queryInterface.bulkInsert('answers', [
+      // AlexSpeed: all correct and fast, 50 + 50 + 50 = 150
+      answer('AlexSpeed', q1, 0, 4.5, true, 50),
+      answer('AlexSpeed', q2, 0, 5.1, true, 50),
+      answer('AlexSpeed', q3, 0, 4.8, true, 50),
+      // BeaBookworm: two quick correct answers, misses question 3: 60 + 60 + 0 = 120
+      answer('BeaBookworm', q1, 0, 3.2, true, 60),
+      answer('BeaBookworm', q2, 0, 3.9, true, 60),
+      answer('BeaBookworm', q3, 2, 12.4, false, 0),
+      // CarloSmart: all correct but slower, 40 + 40 + 40 = 120 (ties Bea)
+      answer('CarloSmart', q1, 0, 6.2, true, 40),
+      answer('CarloSmart', q2, 0, 7.0, true, 40),
+      answer('CarloSmart', q3, 0, 6.8, true, 40),
+      // DianaRacer: answers question 1, then leaves the game: 30
+      answer('DianaRacer', q1, 0, 9.5, true, 30),
+    ]);
   },
 
-  async down(queryInterface, Sequelize) {
-    // Delete in reverse order of foreign keys
-    await queryInterface.sequelize.query(`DELETE FROM answers;`);
-    await queryInterface.sequelize.query(`DELETE FROM players;`);
-    await queryInterface.sequelize.query(`DELETE FROM game_sessions WHERE join_code = '482913';`);
-    await queryInterface.sequelize.query(`DELETE FROM questions;`);
-    await queryInterface.sequelize.query(`DELETE FROM question_sets;`);
+  async down(queryInterface) {
+    // Deleting the game also deletes its players and their answers (ON DELETE CASCADE).
+    await queryInterface.bulkDelete('game_sessions', { join_code: JOIN_CODE }, {});
   },
 };
