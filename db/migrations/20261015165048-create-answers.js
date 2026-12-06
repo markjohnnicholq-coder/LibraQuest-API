@@ -45,6 +45,20 @@ module.exports = {
         defaultValue: Sequelize.fn('now'),
       },
     });
+
+    // A player gets one try per question: no answering again to farm stars.
+    await queryInterface.addConstraint('answers', {
+      type: 'unique',
+      name: 'uq_answers_one_per_question',
+      fields: ['player_id', 'question_id'],
+    });
+
+    await queryInterface.addConstraint('answers', {
+      type: 'check',
+      name: 'ck_answers_stars_earned_not_negative',
+      fields: ['stars_earned'],
+      where: { stars_earned: { [Sequelize.Op.gte]: 0 } },
+    });
   },
 
   async down(queryInterface) {

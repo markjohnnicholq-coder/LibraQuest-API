@@ -45,6 +45,22 @@ module.exports = {
         defaultValue: Sequelize.fn('now'),
       },
     });
+
+    // Players type the join code on their phones, so it must be exactly 6 digits.
+    await queryInterface.addConstraint('game_sessions', {
+      type: 'check',
+      name: 'ck_game_sessions_join_code_six_digits',
+      fields: ['join_code'],
+      where: { join_code: { [Sequelize.Op.regexp]: '^[0-9]{6}$' } },
+    });
+
+    // Status lifecycle: LOBBY (waiting for players) -> ACTIVE (questions running) -> CLOSED (ended).
+    await queryInterface.addConstraint('game_sessions', {
+      type: 'check',
+      name: 'ck_game_sessions_status_valid',
+      fields: ['status'],
+      where: { status: { [Sequelize.Op.in]: ['LOBBY', 'ACTIVE', 'CLOSED'] } },
+    });
   },
 
   async down(queryInterface) {

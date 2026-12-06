@@ -55,12 +55,12 @@ module.exports = {
 
     // 5. Insert players: 3 completed players, 1 incomplete player, plus a tie for podium
     const [playerResults] = await queryInterface.sequelize.query(
-      `INSERT INTO players (session_id, user_id, nickname, score, completed, joined_at, last_seen_at)
+      `INSERT INTO players (session_id, user_id, nickname, total_stars, finished_at, joined_at)
        VALUES
-       (${sessionId}, ${alexId}, 'AlexSpeed', 150, true, '2026-10-15 08:00:05+00', '2026-10-15 08:25:00+00'),
-       (${sessionId}, ${beaId}, 'BeaBookworm', 120, true, '2026-10-15 08:00:10+00', '2026-10-15 08:25:00+00'),
-       (${sessionId}, ${carloId}, 'CarloSmart', 120, true, '2026-10-15 08:00:15+00', '2026-10-15 08:25:00+00'),
-       (${sessionId}, ${dianaId}, 'DianaRacer', 30, false, '2026-10-15 08:01:00+00', '2026-10-15 08:10:00+00')
+       (${sessionId}, ${alexId}, 'AlexSpeed', 150, '2026-10-15 08:24:10+00', '2026-10-15 08:00:05+00'),
+       (${sessionId}, ${beaId}, 'BeaBookworm', 120, '2026-10-15 08:24:40+00', '2026-10-15 08:00:10+00'),
+       (${sessionId}, ${carloId}, 'CarloSmart', 120, '2026-10-15 08:24:55+00', '2026-10-15 08:00:15+00'),
+       (${sessionId}, ${dianaId}, 'DianaRacer', 30, NULL, '2026-10-15 08:01:00+00')
        RETURNING player_id, nickname;`
     );
 

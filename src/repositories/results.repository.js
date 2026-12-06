@@ -36,14 +36,14 @@ async function findFinishedGamePlayers(since) {
            s.ended_at,
            u.school_id,
            p.nickname,
-           p.score,
-           p.completed AS completed
+           p.total_stars AS score,
+           (p.finished_at IS NOT NULL) AS completed
       FROM game_sessions s
       JOIN players p ON p.session_id = s.session_id
       JOIN users u ON u.user_id = p.user_id
      WHERE s.status = 'CLOSED'
        AND (CAST(:since AS timestamptz) IS NULL OR s.ended_at > :since)
-     ORDER BY s.ended_at, p.score DESC
+     ORDER BY s.ended_at, p.total_stars DESC
   `;
 
   return sequelize.query(sql, {
