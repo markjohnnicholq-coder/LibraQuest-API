@@ -1,0 +1,8 @@
+$kind: collection
+description: "Module 1: question sets. One request per case, run in order 1 to 13."
+variables:
+  baseUrl: http://localhost:3001/api/v1
+  host: 2099-0001
+  otherHost: 2099-0007
+  player: 2099-0002
+  setId: ""
