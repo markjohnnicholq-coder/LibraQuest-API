@@ -17,7 +17,11 @@ const sequelize = new Sequelize(
 //   const Player = require('./player')(sequelize, DataTypes);
 //   User.hasMany(Player, { foreignKey: 'user_id' });
 //   Player.belongsTo(User, { foreignKey: 'user_id' });
-
 const User = require('./user')(sequelize, DataTypes);
 
+<<<<<<< HEAD
+const User = require('./user')(sequelize, DataTypes);
+
+=======
+>>>>>>> a65baa1fe8fb2f37529b954249c55d2f205ccc33
 module.exports = { sequelize, Sequelize, DataTypes, User };
