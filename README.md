@@ -62,6 +62,8 @@ Base URL: `http://localhost:3001/api/v1`
 
 A player completed the game when they have finished answering all questions in the active game session, even if some answers were incorrect or timed out.
 
+In the database this is `players.finished_at`: it is filled in the moment a player answers the last question, and stays empty for a player who leaves early. `GET /results` reports `completed` as `finished_at IS NOT NULL`, and `score` as the player's `total_stars`.
+
 ## Tables
 
 1. `users` - Player and host accounts, school IDs, full names, emails, and roles (Design Change Notice 01).

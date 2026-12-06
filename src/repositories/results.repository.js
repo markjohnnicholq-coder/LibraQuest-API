@@ -37,12 +37,14 @@ async function findFinishedGamePlayers(since) {
            u.school_id,
            p.nickname,
            p.total_stars AS score,
+           -- My rule (README): completed = answered every question in the session.
+           -- finished_at is set at that moment, so it is null for anyone who left early.
            (p.finished_at IS NOT NULL) AS completed
       FROM game_sessions s
       JOIN players p ON p.session_id = s.session_id
       JOIN users u ON u.user_id = p.user_id
      WHERE s.status = 'CLOSED'
-       AND (CAST(:since AS timestamptz) IS NULL OR s.ended_at > :since)
+       AND (CAST(:since AS timestamptz) IS NULL OR s.ended_at > CAST(:since AS timestamptz))
      ORDER BY s.ended_at, p.total_stars DESC
   `;
 
