@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/question-sets/{{setId}}"
+method: PATCH
+headers:
+  X-Demo-User: "{{host}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: "{ }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 400", function () {
+        pm.response.to.have.status(400);
+      });
+      pm.test("error code is VALIDATION_FAILED", function () {
+        pm.expect(pm.response.json().error.code).to.eql("VALIDATION_FAILED");
+      });
+    language: text/javascript
+order: 12000
