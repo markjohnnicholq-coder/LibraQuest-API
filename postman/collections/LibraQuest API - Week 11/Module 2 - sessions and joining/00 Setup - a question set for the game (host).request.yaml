@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/question-sets"
+method: POST
+headers:
+  X-Demo-User: "{{host}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Library Orientation Quiz",
+      "subject": "Library Science"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 201", function () {
+        pm.response.to.have.status(201);
+      });
+      pm.collectionVariables.set("gameSetId", pm.response.json().id);
+    language: text/javascript
+order: 1000

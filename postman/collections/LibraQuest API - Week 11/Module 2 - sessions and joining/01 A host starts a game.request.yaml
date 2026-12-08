@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions"
+method: POST
+headers:
+  X-Demo-User: "{{host}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "question_set_id": {{gameSetId}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 201", function () {
+        pm.response.to.have.status(201);
+      });
+      pm.test("the game waits in the LOBBY", function () {
+        pm.expect(pm.response.json().status).to.eql("LOBBY");
+      });
+      pm.test("the server made a six-digit code", function () {
+        pm.expect(pm.response.json().code).to.match(/^[1-9][0-9]{5}$/);
+      });
+      pm.collectionVariables.set("code", pm.response.json().code);
+    language: text/javascript
+order: 2000

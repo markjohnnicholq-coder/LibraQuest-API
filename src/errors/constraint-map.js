@@ -10,4 +10,17 @@
 //   },
 //
 // A constraint that is not listed here still answers 409, with the code CONFLICT.
-module.exports = {};
+module.exports = {
+  // players: two players in one game cannot show the same nickname (create-players migration).
+  uq_players_nickname_per_session: {
+    status: 409,
+    code: 'NICKNAME_TAKEN',
+    message: 'That nickname is already used in this game.',
+  },
+  // game_sessions.question_set_id is ON DELETE RESTRICT: a set a game used is history.
+  game_sessions_question_set_id_fkey: {
+    status: 409,
+    code: 'QUESTION_SET_IN_USE',
+    message: 'This question set was used in a game and cannot be deleted.',
+  },
+};

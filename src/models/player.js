@@ -7,10 +7,9 @@ module.exports = (sequelize, DataTypes) =>
       player_id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
       session_id: { type: DataTypes.INTEGER, allowNull: false },
       user_id: { type: DataTypes.INTEGER, allowNull: false },
-      nickname: { type: DataTypes.STRING(24), allowNull: false },
-      score: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
-      completed: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
-      last_seen_at: { type: DataTypes.DATE },
+      nickname: { type: DataTypes.STRING(16), allowNull: false },
+      total_stars: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+      finished_at: { type: DataTypes.DATE },
     },
     { tableName: 'players', timestamps: true, createdAt: 'joined_at', updatedAt: false }
   );

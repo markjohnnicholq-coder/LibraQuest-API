@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{code}}/players"
+method: POST
+headers:
+  X-Demo-User: "{{player}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nickname": "LibraFan"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test("the same seat comes back", function () {
+        pm.expect(String(pm.response.json().player_id)).to.eql(String(pm.collectionVariables.get("playerId")));
+        pm.expect(pm.response.json().rejoined).to.eql(true);
+      });
+    language: text/javascript
+order: 8000

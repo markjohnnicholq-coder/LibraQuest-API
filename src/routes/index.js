@@ -13,6 +13,7 @@ router.use('/results', require('./results.routes')); // kept from Week 10: guard
 router.use(currentUser);
 
 router.use('/question-sets', require('./question-set.routes'));
+router.use('/sessions', require('./game-session.routes'));
 
 // Mount your modules here, one line each. For example:
 // router.use('/question-sets', require('./question-set.routes'));

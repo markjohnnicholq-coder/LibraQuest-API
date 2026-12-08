@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{code}}/players"
+method: POST
+headers:
+  X-Demo-User: "{{secondPlayer}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nickname": "Q"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 400", function () {
+        pm.response.to.have.status(400);
+      });
+      pm.test("error code is VALIDATION_FAILED", function () {
+        pm.expect(pm.response.json().error.code).to.eql("VALIDATION_FAILED");
+      });
+    language: text/javascript
+order: 10000
