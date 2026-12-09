@@ -11,3 +11,10 @@ Thumbs.db
 
 # logs
 *.log
+
+# test coverage report
+coverage/
+
+# uploaded files stay on the server, but keep the empty folders
+uploads/*/*
+!uploads/*/.gitkeep
