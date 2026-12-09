@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{code}}/players"
+method: POST
+headers:
+  X-Demo-User: "{{secondPlayer}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nickname": "QuizKid"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 409", function () {
+        pm.response.to.have.status(409);
+      });
+      pm.test("error code is SESSION_NOT_JOINABLE", function () {
+        pm.expect(pm.response.json().error.code).to.eql("SESSION_NOT_JOINABLE");
+      });
+    language: text/javascript
+order: 12000

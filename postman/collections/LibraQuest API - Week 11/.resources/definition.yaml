@@ -1,0 +1,12 @@
+$kind: collection
+description: "Module 1: question sets (01 to 13). Module 2: sessions and joining (00 to 12). Run the whole collection, in order, after npm run db:reset."
+variables:
+  baseUrl: http://localhost:3001/api/v1
+  host: 2099-0001
+  otherHost: 2099-0007
+  player: 2099-0002
+  setId: ""
+  secondPlayer: 2099-0003
+  gameSetId: ""
+  code: ""
+  playerId: ""

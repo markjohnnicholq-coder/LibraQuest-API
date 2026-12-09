@@ -52,11 +52,35 @@ npm run dev
 
 Base URL: `http://localhost:3001/api/v1`
 
-| Method | Path       | Purpose                                                                                       | Success                             |
-| ------ | ---------- | --------------------------------------------------------------------------------------------- | ----------------------------------- |
-| GET    | /health    | Is the API up and can it reach the database?                                                  | 200 (503 when the database is down) |
-| GET    | /game-info | Slug, name, group, developer, description, player limits, version                             | 200                                 |
-| GET    | /results   | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key)           |
+| Method | Path       | Who may call it                                    | Purpose                                                                    | Success                             |
+| ------ | ---------- | -------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------- |
+| GET    | /health    | Anyone                                             | Is the API up and can it reach the database?                               | 200 (503 when the database is down) |
+| GET    | /game-info | Anyone                                             | Slug, name, group, developer, description, player limits, version          | 200                                 |
+| GET    | /results   | The Library Game Hub (sends the `X-Hub-Key` header) | Finished games, every player, and the top 3. Optional `?since=`            | 200 (401 without the key)           |
+
+## Endpoints (Week 11 modules)
+
+Until login is built in Week 12, the caller says who they are with the `X-Demo-User` header (a school ID, for example `2099-0001`). Roles are `host`, `admin` and `player`.
+
+### Module 1: question sets
+
+| Method | Path                | Who may call it                          | Purpose                                                       | Success |
+| ------ | ------------------- | ---------------------------------------- | ------------------------------------------------------------- | ------- |
+| GET    | /question-sets      | A host or an admin                       | List question sets: a host sees their own, an admin sees all  | 200     |
+| POST   | /question-sets      | A host or an admin                       | Create a question set; the caller becomes its owner           | 201     |
+| GET    | /question-sets/{id} | The host who made it, or an admin        | Read one question set                                         | 200     |
+| PATCH  | /question-sets/{id} | The host who made it, or an admin        | Change the fields that are sent                               | 200     |
+| DELETE | /question-sets/{id} | The host who made it, or an admin        | Delete a question set (409 once a game has used it)           | 204     |
+
+### Module 2: sessions and joining
+
+| Method | Path                     | Who may call it                                   | Purpose                                                                 | Success   |
+| ------ | ------------------------ | ------------------------------------------------- | ----------------------------------------------------------------------- | --------- |
+| POST   | /sessions                | A host (with their own question set) or an admin  | Start a game. The server makes the six-digit join code                  | 201       |
+| GET    | /sessions/{code}         | Anyone                                            | Read one game by its join code                                          | 200       |
+| PATCH  | /sessions/{code}         | The host of that game, or an admin                | Change the status: LOBBY to ACTIVE or CLOSED, ACTIVE to CLOSED          | 200       |
+| POST   | /sessions/{code}/players | Any account                                       | Join the game, or rejoin it (the same seat and stars come back)         | 201 / 200 |
+| GET    | /sessions/{code}/players | Anyone                                            | List the players: nicknames and stars only                              | 200       |
 
 ## What "completed" means in my game
 

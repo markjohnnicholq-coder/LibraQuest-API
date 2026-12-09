@@ -1,0 +1,17 @@
+# Use this workspace to collaborate
+workspace:
+  id: 55d80f78-b55e-486b-8076-44dd7c7e9dfb
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  globals:
+    ../postman/globals/workspace.globals.yaml: 816a108b-63d4-415f-8a6c-295783c43e78
+  collections:
+    ../postman/collections/LibraQuest API - Week 11: 8967dd97-6514-43d4-84eb-282681d551c0
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

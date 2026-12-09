@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/sessions/{{code}}"
+method: PATCH
+headers:
+  X-Demo-User: "{{host}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "ACTIVE"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status is 409", function () {
+        pm.response.to.have.status(409);
+      });
+      pm.test("error code is INVALID_STATUS_CHANGE", function () {
+        pm.expect(pm.response.json().error.code).to.eql("INVALID_STATUS_CHANGE");
+      });
+    language: text/javascript
+order: 13000
