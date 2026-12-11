@@ -5,15 +5,30 @@ Student: Mark John Nichol R. Quezon · Section: 3-2 · Group: Team 5 (LibraQuest
 One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M1 · Accounts, passwords and tokens
-- Dates worked: Dec 9, 2026 (setup so far; M1 still in progress) · Time spent: about 1 hour
-- Goal: Install the Weeks 12-18 kit on top of my finished Week 11 code, so I can start building login.
-- What I built: Merged Week 11 into main (PR #3), made the feature/auth branch, copied in the kit (security, tests, docs, check script), added JWT_SECRET, JWT_EXPIRES_IN and CORS_ORIGINS to .env.example and src/config/env.js, and updated .gitignore.
-- Evidence: PR #3 (Week 11 into main) · commit 0047b98 "chore: install the Weeks 12-18 kit" · Actions check: 26 passed, 0 failed
-- Problem I hit: Week 11 was only in develop, not in main. My JWT_SECRET was the placeholder text instead of a real secret, sequelize-cli stayed in devDependencies, and my first push failed with "Could not resolve host: github.com".
-- How I solved it: I merged PR #3 before making feature/auth, generated a real 64-character secret with the crypto command, ran npm install --save-prod sequelize-cli, and pushed again once my connection came back.
-- Decision I made and why: I kept my roles in lower case (player, host, admin) for now, because my Week 11 code and seeds use them. The cost: the new check expects PLAYER, so I must change them during M1.
-- Changes to my design set: none yet (users gets password_hash later in M1)
-- What I would explain to a classmate: The secret signs every login token, so it must be long and random, it stays only in .env, and it is never committed.
+- Dates worked: Dec 9 and Dec 11-12, 2026 · Time spent: about 1 hour (kit setup) + about 3 hours (build and tests)
+- Goal: Replace the Week 11 X-Demo-User header with real accounts: hashed passwords, login tokens and roles that guard every route.
+- What I built:
+  - Setup (Dec 9): merged Week 11 into main (PR #3), made feature/auth, installed the kit, and added JWT_SECRET, JWT_EXPIRES_IN and CORS_ORIGINS.
+  - Database: the add-password-to-users migration (password_hash STRING(60), allowNull true). Three seeders: uppercase-roles, demo-admin (2099-0008) and demo-passwords (one demo password, set only where password_hash is null).
+  - Accounts: POST /auth/register (always a PLAYER), POST /auth/login (token, token_type, expires_in, user) and GET /auth/me. A toJson(user) never sends the hash.
+  - Admin: GET /users and PATCH /users/:id/role, behind requireUser('ADMIN'). An admin who changes their own role gets 409.
+  - Roles: every guard and service now uses PLAYER, HOST and ADMIN.
+  - Constraint map: a taken school ID answers 409 SCHOOL_ID_TAKEN, and a taken email answers 409 EMAIL_TAKEN.
+  - Postman: the Week 12 collection, with a "Log in (run this folder first)" folder that saves the tokens and an "Accounts" folder. Every Week 11 request now sends Authorization: Bearer instead of X-Demo-User.
+- Evidence:
+  - PR #4 (feature/auth into main).
+  - Commits 157a7ed, ba45b2f, 0655ff8, 3e6189c, 9fb24f9 and 24ba647.
+  - npm run check: every H line passes, and the collection runs 47 requests and 98 tests with 0 failed on a fresh database.
+- Problem I hit:
+  - My Week 10 and Week 11 seeders write roles in lower case, the check expects PLAYER, and the guide says not to edit the Week 10 seeder.
+  - A migration could not fix the roles, because db:reset runs every migration before the seeders.
+  - My commit for the admin routes left out the two service files that check for ADMIN.
+- How I solved it:
+  - I added an uppercase-roles seeder that runs after the old ones: UPDATE users SET role = UPPER(role).
+  - git status showed the two service files still modified, so I committed them as a separate fix (24ba647).
+- Decision I made and why: the login rules only check that school_id and password are there and are text, with no format rule. A format rule would answer 400 for some unknown school IDs and 401 for others, and that difference tells strangers something. Now every failed login gets the same 401 INVALID_CREDENTIALS.
+- Changes to my design set: users has a new column, password_hash (STRING(60), can be empty). Roles are now PLAYER, HOST and ADMIN, and there is a demo ADMIN account.
+- What I would explain to a classmate: Never tell a stranger which part of a login was wrong. A wrong password and an unknown school ID give the same 401. The kit compares against a dummy hash when the account does not exist, so both failures also take the same time.
 
 ## M2 · The question bank
 
