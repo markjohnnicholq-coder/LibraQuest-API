@@ -14,4 +14,9 @@ function update(gameSession, changes) {
   return gameSession.update(changes);
 }
 
-module.exports = { findByCode, create, update };
+// Week 13: how many games used a question set. More than 0 = the set is frozen.
+function countBySet(setId) {
+  return GameSession.count({ where: { question_set_id: setId } });
+}
+
+module.exports = { findByCode, create, update, countBySet };
