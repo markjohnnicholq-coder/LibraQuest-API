@@ -11,6 +11,17 @@
 //
 // A constraint that is not listed here still answers 409, with the code CONFLICT.
 module.exports = {
+  // users: school_id and email are UNIQUE (create-users migration; PostgreSQL names them <table>_<column>_key).
+  users_school_id_key: {
+    status: 409,
+    code: 'SCHOOL_ID_TAKEN',
+    message: 'An account with that school ID already exists.',
+  },
+  users_email_key: {
+    status: 409,
+    code: 'EMAIL_TAKEN',
+    message: 'An account with that email already exists.',
+  },
   // players: two players in one game cannot show the same nickname (create-players migration).
   uq_players_nickname_per_session: {
     status: 409,
