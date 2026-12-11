@@ -47,6 +47,9 @@ npm run dev
 | DB_USER     | postgres       | Database user                                                                                 |
 | DB_PASSWORD | (your own)     | Database password. Never commit this.                                                         |
 | HUB_API_KEY | dev-hub-key    | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
+| JWT_SECRET  | (64 random hex characters) | Signs every login token. Make it with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Never commit it. |
+| JWT_EXPIRES_IN | 1h          | How long a login token stays valid                                                            |
+| CORS_ORIGINS | http://localhost:5173 | The web addresses allowed to call this API from a browser                                |
 
 ## Endpoints (Hub Contract v1.2)
 
@@ -58,9 +61,34 @@ Base URL: `http://localhost:3001/api/v1`
 | GET    | /game-info | Anyone                                             | Slug, name, group, developer, description, player limits, version          | 200                                 |
 | GET    | /results   | The Library Game Hub (sends the `X-Hub-Key` header) | Finished games, every player, and the top 3. Optional `?since=`            | 200 (401 without the key)           |
 
+## Demo accounts
+
+Every demo account has the password **LibraQuest-2026** (set by the `demo-passwords` seeder). It is for development only.
+
+| School ID | Name                 | Role   |
+| --------- | -------------------- | ------ |
+| 2099-0001 | Prof. Librario Host  | HOST   |
+| 2099-0002 | Alex Rivera          | PLAYER |
+| 2099-0003 | Bea Santos           | PLAYER |
+| 2099-0004 | Carlo Dalisay        | PLAYER |
+| 2099-0005 | Diana Prince         | PLAYER |
+| 2099-0006 | Evan Cruz            | PLAYER |
+| 2099-0007 | Prof. Shelfmark Host | HOST   |
+| 2099-0008 | Library Admin        | ADMIN  |
+
+## Endpoints (Week 12: accounts)
+
+| Method | Path              | Who may call it | Purpose                                                                                    | Success |
+| ------ | ----------------- | --------------- | ------------------------------------------------------------------------------------------ | ------- |
+| POST   | /auth/register    | Anyone          | Make an account. It is always a PLAYER (409 when the school ID or email is taken)          | 201     |
+| POST   | /auth/login       | Anyone          | Log in with school ID and password; answers a token (the same 401 for any failed login)    | 200     |
+| GET    | /auth/me          | Any account     | The account that owns the token                                                            | 200     |
+| GET    | /users            | An admin        | List every account                                                                         | 200     |
+| PATCH  | /users/{id}/role  | An admin        | Change another account's role to PLAYER, HOST or ADMIN (409 for your own account)          | 200     |
+
 ## Endpoints (Week 11 modules)
 
-Until login is built in Week 12, the caller says who they are with the `X-Demo-User` header (a school ID, for example `2099-0001`). Roles are `host`, `admin` and `player`.
+Since Week 12 the caller says who they are with a login token: `Authorization: Bearer <token>` (the token comes from `POST /auth/login`). The Week 11 `X-Demo-User` header no longer works. Roles are `PLAYER`, `HOST` and `ADMIN`.
 
 ### Module 1: question sets
 
