@@ -1,10 +1,14 @@
 // The rules of LibraQuest question sets. Says no by throwing a kit error.
 // Never touches req or res.
+const fs = require('fs');
+const path = require('path');
 const questionSetRepository = require('../repositories/question-set.repository');
 const { notFound, forbidden } = require('../errors/app-error');
 
-async function findOrFail(id) {
-  const questionSet = await questionSetRepository.findById(id);
+const COVERS_DIR = path.join(__dirname, '..', '..', 'uploads', 'covers');
+
+async function findOrFail(id, options) {
+  const questionSet = await questionSetRepository.findById(id, options);
   if (!questionSet) {
     throw notFound('QUESTION_SET_NOT_FOUND', `There is no question set with the id ${id}.`);
   }
@@ -17,16 +21,17 @@ function isOwner(questionSet, user) {
 }
 
 // Rule: a host lists only the sets they made. An admin lists every set.
-function list(user) {
-  return user.role === 'ADMIN'
-    ? questionSetRepository.findAll()
-    : questionSetRepository.findAllByHost(user.user_id);
+// Week 13: one page at a time, with an optional search word and sort.
+function list(user, { q, sort, order, page, limit } = {}) {
+  const hostId = user.role === 'ADMIN' ? null : user.user_id;
+  return questionSetRepository.findPage({ hostId, q, sort, order, page, limit });
 }
 
 // Rule: only the owner (or an admin) may open a set, so its answers stay hidden
 // from other hosts until the game is played.
-async function get(id, user) {
-  const questionSet = await findOrFail(id);
+// Week 13: withQuestions loads the set and its questions in one query (?include=questions).
+async function get(id, user, { withQuestions = false } = {}) {
+  const questionSet = await findOrFail(id, { withQuestions });
   if (!isOwner(questionSet, user)) {
     throw forbidden('This question set was made by another host.');
   }
@@ -57,4 +62,28 @@ async function remove(id, user) {
   await questionSetRepository.remove(questionSet);
 }
 
-module.exports = { list, get, create, update, remove };
+// Week 13: the set, but only for its owner (or an admin). Used by the question
+// service, so the questions of a set follow the same owner rule as the set.
+async function findOwnedOrFail(id, user, message = 'Only the host who made this question set may change it.') {
+  const questionSet = await findOrFail(id);
+  if (!isOwner(questionSet, user)) throw forbidden(message);
+  return questionSet;
+}
+
+// Week 13: the cover picture. multer has already saved the file under a name we
+// chose; when the caller may not change this set, that file is deleted again.
+async function setCover(id, file, user) {
+  let questionSet;
+  try {
+    questionSet = await findOwnedOrFail(id, user, 'Only the host who made this question set may change its cover.');
+  } catch (error) {
+    await fs.promises.rm(file.path, { force: true });
+    throw error;
+  }
+  const oldCover = questionSet.cover_url;
+  const updated = await questionSetRepository.update(questionSet, { cover_url: `/uploads/covers/${file.filename}` });
+  if (oldCover) await fs.promises.rm(path.join(COVERS_DIR, path.basename(oldCover)), { force: true });
+  return updated;
+}
+
+module.exports = { list, get, create, update, remove, findOwnedOrFail, setCover };
