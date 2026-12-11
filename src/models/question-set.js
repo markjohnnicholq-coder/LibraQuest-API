@@ -10,6 +10,7 @@ module.exports = (sequelize, DataTypes) =>
       description: { type: DataTypes.TEXT },
       subject: { type: DataTypes.STRING(50) },
       grade_level: { type: DataTypes.STRING(20) },
+      cover_url: { type: DataTypes.STRING(255) }, // Week 13: set by PUT /question-sets/:id/cover
     },
     { tableName: 'question_sets', timestamps: true, createdAt: 'created_at', updatedAt: false }
   );
