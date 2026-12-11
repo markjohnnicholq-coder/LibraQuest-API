@@ -8,7 +8,7 @@ module.exports = (sequelize, DataTypes) =>
       school_id: { type: DataTypes.STRING(20), allowNull: false, unique: true },
       full_name: { type: DataTypes.STRING(100), allowNull: false },
       email: { type: DataTypes.STRING(100), allowNull: false, unique: true },
-      role: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'player' }, // lower case, as in my migration and seeds
+      role: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'PLAYER' }, // Week 12: PLAYER, HOST or ADMIN (the uppercase-roles seeder fixes older rows)
       password_hash: { type: DataTypes.STRING(60), allowNull: true },
     },
     {
