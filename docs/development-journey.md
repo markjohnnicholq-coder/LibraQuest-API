@@ -31,6 +31,33 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: Never tell a stranger which part of a login was wrong. A wrong password and an unknown school ID give the same 401. The kit compares against a dummy hash when the account does not exist, so both failures also take the same time.
 
 ## M2 · The question bank
+- Dates worked: Dec 12, 2026 · Time spent: about 2 hours
+- Goal: Turn my question sets into a real question bank: lists that page, search and sort, questions with their choices under their set, and a cover picture for each set.
+- What I built:
+  - Database: the add-cover-and-positions migration (question_sets.cover_url, questions.position) and a question-positions seeder that numbers the seeded questions 1..n. A new Question model, with QuestionSet.hasMany(Question, as 'questions').
+  - Lists: GET /question-sets takes page, limit, q (title search with Op.iLike), sort (only title, subject or created_at) and order. It answers { data, meta: { page, limit, total, pages } }, and an empty list is still 200.
+  - Questions: GET/POST /question-sets/:id/questions and PATCH/DELETE /question-sets/:id/questions/:questionId.
+    - Only the owner or an admin may use them; a player gets 403.
+    - Each question needs 2 to 6 choices with exactly one correct (400 otherwise).
+    - The server sets the position.
+    - A set that a game already used answers 409 QUESTION_SET_IN_USE_FROZEN.
+    - GET /question-sets/:id?include=questions loads the set and its questions in one query.
+  - Transactions: create, edit and delete run inside sequelize.transaction, with { transaction: t } on every call. Create locks the set's row before it picks the next position. Delete renumbers the remaining questions so the positions stay 1..n.
+  - Upload: PUT /question-sets/:id/cover with the kit's uploadCover (one PNG or JPEG, at most 1 MB, a file name the server chooses). The upload is removed again when the caller is not the owner. /uploads is served with express.static.
+  - Postman: the Week 13 collection, with a "Question bank" folder of 21 requests (68 in all). It covers paging, empty search, bad sort, include, two correct choices, a player adding a question, a set in use, and good, wrong-type and too-big uploads.
+- Evidence:
+  - PR #6 (feature/question-bank into main).
+  - Commits 2b00732, 1b63d58, f447d02, af79ca6, 3a0dd6d and 59cc2be.
+  - Actions check on the branch: 27 passed, 0 failed.
+- Problem I hit:
+  - My questions keep their choices inside the question, as a JSON array plus correct_index. The guide talks about "questions and their choices" in a transaction.
+  - My Week 10 seeder inserts questions after every migration has run, so a migration could not give them positions.
+- How I solved it:
+  - I kept the JSON design as my game's equivalent. The API takes choices as [{ text, correct }], checks that exactly one is correct, and stores the texts plus correct_index. The transaction covers picking the position and saving the question with its choices.
+  - The question-positions seeder runs after the old seeders and numbers only the questions that have no position yet.
+- Decision I made and why: a set becomes frozen as soon as a game has used it. The answers of a finished game point at its questions, so changing those questions would change history.
+- Changes to my design set: question_sets has a new column, cover_url (can be empty), and questions has a new column, position (1..n per set, set by the server).
+- What I would explain to a classmate: A column name cannot be sent to the database as a bound parameter the way a search word can. That is why ?sort= must be one of a fixed list (anything else is 400), while ?q= is passed safely as a parameter.
 
 ## M3 · Gameplay
 
