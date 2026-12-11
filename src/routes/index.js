@@ -12,11 +12,9 @@ router.use('/results', require('./results.routes')); // kept from Week 10: guard
 // From here on, req.user says who is calling (or null).
 router.use(currentUser);
 
+router.use('/auth', require('./auth.routes'));     // Week 12: register, login, me
+router.use('/users', require('./user.routes'));   // Week 12: admins only
 router.use('/question-sets', require('./question-set.routes'));
 router.use('/sessions', require('./game-session.routes'));
-
-// Mount your modules here, one line each. For example:
-// router.use('/question-sets', require('./question-set.routes'));
-// router.use('/sessions', require('./session.routes'));
 
 module.exports = router;

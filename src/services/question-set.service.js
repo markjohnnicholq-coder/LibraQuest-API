@@ -13,12 +13,12 @@ async function findOrFail(id) {
 
 // The host who made a set owns it. An admin may manage every set.
 function isOwner(questionSet, user) {
-  return questionSet.host_id === user.user_id || user.role === 'admin';
+  return questionSet.host_id === user.user_id || user.role === 'ADMIN';
 }
 
 // Rule: a host lists only the sets they made. An admin lists every set.
 function list(user) {
-  return user.role === 'admin'
+  return user.role === 'ADMIN'
     ? questionSetRepository.findAll()
     : questionSetRepository.findAllByHost(user.user_id);
 }
