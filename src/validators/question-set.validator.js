@@ -1,6 +1,7 @@
 // The shape of a good question-set request. One chain per field, read off the
 // question_sets migration. Never asks the database.
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
+const { pageRules, sortRules } = require('./list.validator');
 
 const idParam = param('id')
   .isInt({ min: 1 }).withMessage('id must be a positive whole number')
@@ -54,4 +55,25 @@ const updateRules = [
   }),
 ];
 
-module.exports = { idParam, createRules, updateRules };
+// Week 13: GET /question-sets?page=&limit=&q=&sort=&order=
+// sort may only name a column on this list (a column name cannot be a bound SQL parameter).
+const listRules = [
+  ...pageRules,
+  ...sortRules(['title', 'subject', 'created_at']),
+  query('q')                                            // a search word, matched against the title
+    .optional()
+    .isString().withMessage('q must be text')
+    .bail()
+    .trim()
+    .isLength({ max: 80 }).withMessage('q must be at most 80 characters long'),
+];
+
+// Week 13: GET /question-sets/:id?include=questions loads the set and its questions in one query.
+const getRules = [
+  idParam,
+  query('include')
+    .optional()
+    .isIn(['questions']).withMessage('include may only be: questions'),
+];
+
+module.exports = { idParam, createRules, updateRules, listRules, getRules };

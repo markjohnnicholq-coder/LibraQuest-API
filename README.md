@@ -94,11 +94,60 @@ Since Week 12 the caller says who they are with a login token: `Authorization: B
 
 | Method | Path                | Who may call it                          | Purpose                                                       | Success |
 | ------ | ------------------- | ---------------------------------------- | ------------------------------------------------------------- | ------- |
-| GET    | /question-sets      | A host or an admin                       | List question sets: a host sees their own, an admin sees all  | 200     |
+| GET    | /question-sets      | A host or an admin                       | List question sets, one page at a time: a host sees their own, an admin sees all | 200     |
 | POST   | /question-sets      | A host or an admin                       | Create a question set; the caller becomes its owner           | 201     |
-| GET    | /question-sets/{id} | The host who made it, or an admin        | Read one question set                                         | 200     |
+| GET    | /question-sets/{id} | The host who made it, or an admin        | Read one question set. Add `?include=questions` for its questions too | 200     |
 | PATCH  | /question-sets/{id} | The host who made it, or an admin        | Change the fields that are sent                               | 200     |
 | DELETE | /question-sets/{id} | The host who made it, or an admin        | Delete a question set (409 once a game has used it)           | 204     |
+
+### Question bank (Week 13)
+
+| Method | Path                                         | Who may call it                    | Purpose                                                                              | Success |
+| ------ | -------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------ | ------- |
+| GET    | /question-sets/{id}/questions                | The host who made the set, or an admin | List its questions in position order, one page at a time                          | 200     |
+| POST   | /question-sets/{id}/questions                | The host who made the set, or an admin | Add a question with 2 to 6 choices, exactly one correct. The server sets the position | 201     |
+| PATCH  | /question-sets/{id}/questions/{questionId}   | The host who made the set, or an admin | Change the text, the choices or the time limit                                    | 200     |
+| DELETE | /question-sets/{id}/questions/{questionId}   | The host who made the set, or an admin | Delete a question; the others move up so positions stay 1..n                      | 204     |
+| PUT    | /question-sets/{id}/cover                    | The host who made the set, or an admin | Upload the cover picture (form-data, key `cover`): one PNG or JPEG, at most 1 MB | 200     |
+
+A question is sent as:
+
+```json
+{
+  "question_text": "Which Dewey Decimal class holds books about religion?",
+  "choices": [
+    { "text": "200", "correct": true },
+    { "text": "400", "correct": false }
+  ],
+  "time_limit_sec": 20
+}
+```
+
+Rules:
+- Two correct choices, or fewer than 2 choices, answer 400.
+- Once a game has used a set, its questions are frozen: adding, changing or deleting one answers 409 `QUESTION_SET_IN_USE_FROZEN`.
+- A question and its choices are saved together, in one transaction.
+
+Cover uploads:
+- A file that is not PNG or JPEG answers 400 `INVALID_FILE_TYPE`.
+- A file over 1 MB answers 413 `FILE_TOO_LARGE`.
+- The server chooses the file name, and the picture is served at the `cover_url` it answers, for example `/uploads/covers/set-3-<uuid>.png`.
+
+### Lists
+
+Every list answers in the same envelope, and an empty list is still 200:
+
+```json
+{ "data": [ ... ], "meta": { "page": 1, "limit": 10, "total": 23, "pages": 3 } }
+```
+
+| Query   | Meaning                                                         | Default |
+| ------- | --------------------------------------------------------------- | ------- |
+| page    | Which page, from 1                                              | 1       |
+| limit   | Rows per page, 1 to 50                                          | 10      |
+| q       | A search word in the title (question sets)                      | none    |
+| sort    | `title`, `subject` or `created_at` (anything else answers 400) | set id  |
+| order   | `asc` or `desc`                                                 | asc     |
 
 ### Module 2: sessions and joining
 
