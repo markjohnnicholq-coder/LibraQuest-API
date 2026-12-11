@@ -54,7 +54,7 @@ const NEXT_STATUS = {
 // Rule: only the host of this game (or an admin) may start or end it.
 async function changeStatus(code, status, user) {
   const gameSession = await findOrFail(code);
-  if (gameSession.host_id !== user.user_id && user.role !== 'admin') {
+  if (gameSession.host_id !== user.user_id && user.role !== 'ADMIN') {
     throw forbidden('Only the host who started this game may change its status.');
   }
   if (!NEXT_STATUS[gameSession.status].includes(status)) {
