@@ -9,10 +9,10 @@ const requireUser = require('../middlewares/require-user');
 
 const router = Router();
 
-// Roles are lower case in LibraQuest.
-router.post('/', requireUser('host', 'admin'), rules.createRules, validate, gameSessionController.create);
+// Roles are PLAYER, HOST and ADMIN (Week 12).
+router.post('/', requireUser('HOST', 'ADMIN'), rules.createRules, validate, gameSessionController.create);
 router.get('/:code', rules.codeParam, validate, gameSessionController.get);
-router.patch('/:code', requireUser('host', 'admin'), rules.statusRules, validate, gameSessionController.changeStatus);
+router.patch('/:code', requireUser('HOST', 'ADMIN'), rules.statusRules, validate, gameSessionController.changeStatus);
 
 router.post('/:code/players', requireUser(), rules.joinRules, validate, playerController.join);
 router.get('/:code/players', rules.codeParam, validate, playerController.list);

@@ -7,7 +7,7 @@ const requireUser = require('../middlewares/require-user');
 
 const router = Router();
 
-router.use(requireUser('host', 'admin')); // every endpoint in this file is for hosts (roles are lower case in LibraQuest)
+router.use(requireUser('HOST', 'ADMIN')); // every endpoint in this file is for hosts (roles are PLAYER, HOST and ADMIN since Week 12)
 
 router.get('/', controller.list);
 router.post('/', rules.createRules, validate, controller.create);
