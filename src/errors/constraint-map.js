@@ -28,6 +28,13 @@ module.exports = {
     code: 'NICKNAME_TAKEN',
     message: 'That nickname is already used in this game.',
   },
+  // answers: one answer per player per question (create-answers migration). Two answers
+  // sent at the same moment: the second insert breaks this rule and nothing is counted twice.
+  uq_answers_one_per_question: {
+    status: 409,
+    code: 'ALREADY_ANSWERED',
+    message: 'You have already answered this question.',
+  },
   // game_sessions.question_set_id is ON DELETE RESTRICT: a set a game used is history.
   game_sessions_question_set_id_fkey: {
     status: 409,

@@ -11,6 +11,8 @@ module.exports = (sequelize, DataTypes) =>
       status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'LOBBY' },
       started_at: { type: DataTypes.DATE },
       ended_at: { type: DataTypes.DATE },
+      current_position: { type: DataTypes.INTEGER },
+      question_started_at: { type: DataTypes.DATE },
     },
     { tableName: 'game_sessions', timestamps: true, createdAt: 'created_at', updatedAt: false }
   );
