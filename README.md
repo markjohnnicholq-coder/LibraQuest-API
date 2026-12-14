@@ -12,6 +12,16 @@ API documentation (Swagger UI): [https://libraquest-api-quezon.onrender.com/api/
 - Developer: Mark John Nichol R. Quezon (markjohnnicholq-coder), BSCS 3-2
 - Group and game concept: LibraQuest
 
+## Portfolio (SE1, v1.0.0)
+
+- [Technical specification](docs/technical-spec.md): scope, architecture, data, security, quality, deployment and decisions
+- [Data dictionary](docs/data-dictionary.md): every table and column
+- [API reference](docs/api-reference.md): every endpoint, generated from the OpenAPI document
+- [User guide](docs/user-guide.md): steps for players, hosts, admins and the Library Game Hub
+- [SE2 handoff](docs/se2-handoff.md): connecting a frontend, screens and endpoints, the backlog
+- [Diagrams](docs/diagrams/README.md): use case, class, sequence, activity, ERD and architecture
+- [Changelog](CHANGELOG.md) and [development journey](docs/development-journey.md)
+
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
 
 ## Tech stack
