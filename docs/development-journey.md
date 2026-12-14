@@ -183,5 +183,35 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   - The free database is deleted after 30 days, so write the date down.
 
 ## M6 · The SE1 portfolio and the release
+- Dates worked: Dec 14, 2026 · Time spent: about 2 hours
+- Goal: Describe LibraQuest as built in the five portfolio documents and six diagrams, write the CHANGELOG, and release v1.0.0 as the SE1 final build.
+- What I built (feature/portfolio):
+  - docs/technical-spec.md: purpose and scope, the architecture and its layer table, the six tables with every database rule and the code a client hears, security, quality figures, deployment, and nine decisions, each with its reason and the cost I accepted.
+  - docs/data-dictionary.md: generated from the database with the new `npm run docs:dictionary`, then every column of the six tables described by hand.
+  - docs/api-reference.md: generated from openapi.yaml with `npm run docs:api` (26 operations).
+  - docs/user-guide.md: the steps for players, hosts, admins and the Library Game Hub, with the endpoint and the error codes at each step, and a "When something goes wrong" table.
+  - docs/se2-handoff.md: how a frontend connects (live URL, CORS_ORIGINS, the Bearer token and what to do on 401, the cold start), each screen with its endpoints, and a backlog of eight known limits in priority order.
+  - docs/diagrams: use case, class, sequence (one answer through every layer), activity (a whole game), ERD and architecture. Each PNG is rendered from a Mermaid source kept in docs/diagrams/src, so a diagram can be changed and drawn again.
+  - CHANGELOG.md: 0.1.0 (Weeks 10-11), 0.2.0 (Week 12), 0.3.0 (Week 13), 0.4.0 (Week 14) and 1.0.0 (Weeks 15-16), newest first. The README links every portfolio document.
+- Evidence:
+  - PR #16 (feature/portfolio into main), commits f4fc2ac, 2087d5f, 4f1cf70, 28977b3 and 7b33db0.
+  - Tag v1.0.0 and the release "v1.0.0 SE1 final", made from the terminal with `gh release create` and the 1.0.0 CHANGELOG entry as its notes.
+  - Local check with CHECK_WEEK=16 on main: 54 passed, 0 failed, A to O.
+    - O: the five documents, no placeholders left, the data dictionary covers all 6 tables, and the six diagrams.
+- Problem I hit:
+  - The first PNGs came out as empty boxes: every label was missing.
+  - The sequence diagram did not draw at all: Mermaid answered with an error picture.
+- How I solved it:
+  - The labels are HTML inside the SVG, and they were lost when the SVG was copied out of the page on its own. I took the picture of the whole rendered page instead, with some padding so no edge is cut.
+  - I asked Mermaid to parse the source first, so it printed the exact line. Each `alt` block needed its `end`, and a semicolon inside a message is read as the end of a line.
+- Decision I made and why:
+  - The diagrams are generated from text sources, not drawn by hand, so they can follow the code when SE2 changes it, and a reviewer can read the source in a pull request.
+  - Every document describes what is built, read from the migrations, validators and services, not what was planned. Each error code and limit in the guides was checked against src.
+  - The release was made with `gh release create`, because the course does not allow actions on the GitHub website.
+- Changes to my design set:
+  - None to the tables or endpoints. The diagrams now replace my earlier design diagrams as the as-built versions.
+- What I would explain to a classmate:
+  - Run `npm run docs:dictionary` again after a new migration: it keeps the descriptions you already wrote.
+  - The check reads only the five portfolio documents for placeholders, so write real text in every `[Your ...]`; a half-filled table fails line O.
 
 ## M7 · The Test Report
