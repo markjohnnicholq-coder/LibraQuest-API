@@ -234,6 +234,19 @@ In the database this is `players.finished_at`: it is filled in the moment a play
 5. `players` - One seat per account per game session: a nickname (up to 16 characters), total stars collected, and `finished_at`, set when the player has answered every question (that is "completed").
 6. `answers` - One answer per player per question, recording the choice, response time, and stars earned.
 
+## How to run the tests
+
+```
+npm test                 (every test, one file at a time)
+npm run test:coverage    (the same, plus how many lines of src the tests ran)
+```
+
+- The tests need PostgreSQL running and a filled-in `.env`, the same as `npm run dev`. The API itself does not need to be running.
+- Jest runs with `NODE_ENV=test`, so the tests use their own database, `<DB_NAME>_test` (for example `libraquest_db_test`). `tests/setup/global-setup.js` creates it if needed and rebuilds it from the migrations and the seed data before every run. Your development database is never touched.
+- `tests/unit/` holds the unit tests, one file per service or rule: scoring, gameplay, login and the question rules. `jest.mock(...)` replaces the repositories, so they never reach the database and run in milliseconds.
+- `tests/api/` holds the HTTP tests, one file per module: accounts, question sets, questions, sessions and gameplay. supertest sends real requests through every layer to the test database. Each test makes its own new rows, and each test checks `res.body.error.code`, not only the status.
+- The coverage report is written to `coverage/`, which is not committed.
+
 ## Database scripts
 
 | Command                   | What it does                                                         |
