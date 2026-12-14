@@ -215,3 +215,31 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   - The check reads only the five portfolio documents for placeholders, so write real text in every `[Your ...]`; a half-filled table fails line O.
 
 ## M7 · The Test Report
+- Dates worked: Dec 14, 2026 · Time spent: about 2 hours
+- Goal: Prove with eight tools, and with evidence from my own screen, that the API works, then record every defect found, in the CS313 Test Report.
+- What I built (docs/test-report):
+  - docs/test-report.pdf (also uploaded to InsightEd as CS313_3-2_Quezon_TestReport.pdf): the template's eleven sections, 22 pages, with screenshots from my own runs on commit 74b89ad.
+  - Postman by hand: 39 cases (TC-01 to TC-39) covering accounts, Module 1, the question bank, Module 2, gameplay and /results, each with success and failure.
+  - Runner and newman: the whole collection on a freshly reset database. Runner: 228 tests passed, 0 failed. newman 6.2.3: 120 requests, 234 assertions, 0 failed.
+  - Jest: every unit test listed with its function, mocks and edge values (pointsFor at 0 ms, the limit, the limit + 1 ms, wrong, NaN, negative), every HTTP test file by module, and why tests use libraquest_db_test.
+  - Coverage: 91.48% statements, 73.52% branches, 92.04% functions, 92.48% lines. The analysis names game-info.controller.js and question-set.service.js as the lowest, and which uncovered lines deserve a test.
+  - Swagger UI: Authorize with a host token, then /health 200, GET /question-sets 200 and POST with a two-letter title 400 VALIDATION_FAILED, all as documented.
+  - Browser and curl: SEC-01 to SEC-06 (Hub key missing and present, CORS allowed and unlisted, broken JSON, changed token), all as expected.
+  - GitHub Actions run 49292646504 on main (A to G, 26 passed), and a live smoke test on Render: /health after sleeping, /game-info, then the Live server folder with the Postman CLI (19 requests, 29 assertions, 0 failed), and the live /results with ranks and a podium.
+  - A defect log of five defects with their causes, fixes and commits, a results summary and an honest conclusion.
+- Evidence:
+  - PR #18 (docs/test-report into main), commit 64283bd.
+  - Every number in the report comes from my own run on Dec 14, 2026: the screenshots S3.1 to S10.2, the newman JSON report and the coverage table.
+- Problem I hit:
+  - In Swagger UI, my protected requests answered 401: first Authorize was never saved, then I pasted my school ID instead of the token.
+  - Postman's file sync rewrote my repository: it deleted postman/environments/Render.postman_environment.json and wrote YAML copies of the collection and the environment.
+- How I solved it:
+  - The curl line Swagger shows under each answer tells which header was sent. With no Authorization line, or "Bearer 2099-0001", the token was the problem, not the API. I saved the token from the login answer into a file, copied it from there, and clicked Authorize inside the dialog.
+  - I restored the environment file with git restore and committed only the PDF. I ran the live test with the Postman CLI, typing the admin password and the Hub key into hidden prompts, so no secret could be synced into a file or shown in a screenshot.
+- Decision I made and why:
+  - Section 10.1 says plainly that the workflow on GitHub checks only A to G, and cites my local run for H to O, instead of claiming a scorecard the clean machine never produced.
+  - The two wrong 401 answers stay in the report as evidence: the API refused a non-token exactly as the document says.
+- Changes to my design set: none. Testing found no new defect in the API; the five in the defect log were found and fixed in earlier milestones.
+- What I would explain to a classmate:
+  - Read the curl box Swagger shows. It is the exact request that was sent.
+  - Coverage shows which lines ran, not whether they are right: the edge-value unit tests prove scoring.js is correct, not its 100%.
