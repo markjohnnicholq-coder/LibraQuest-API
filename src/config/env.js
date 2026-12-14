@@ -14,8 +14,10 @@ if (missing.length > 0) {
   );
 }
 
+const nodeEnv = process.env.NODE_ENV || 'development';
+
 module.exports = {
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   port: Number(process.env.PORT) || 3001,
   hubApiKey: process.env.HUB_API_KEY,
   // Week 12: read by the kit's src/security/token.js and password.js.
@@ -31,7 +33,9 @@ module.exports = {
     ssl: process.env.DB_SSL === 'true',     // Week 14: true when the database asks for SSL
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
-    name: process.env.DB_NAME,
+    // Week 14: Jest runs with NODE_ENV=test and gets its own database, so a test run
+    // never touches your development data.
+    name: nodeEnv === 'test' ? `${process.env.DB_NAME}_test` : process.env.DB_NAME,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
   },
