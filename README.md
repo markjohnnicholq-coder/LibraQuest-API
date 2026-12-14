@@ -155,9 +155,51 @@ Every list answers in the same envelope, and an empty list is still 200:
 | ------ | ------------------------ | ------------------------------------------------- | ----------------------------------------------------------------------- | --------- |
 | POST   | /sessions                | A host (with their own question set) or an admin  | Start a game. The server makes the six-digit join code                  | 201       |
 | GET    | /sessions/{code}         | Anyone                                            | Read one game by its join code                                          | 200       |
-| PATCH  | /sessions/{code}         | The host of that game, or an admin                | Change the status: LOBBY to ACTIVE or CLOSED, ACTIVE to CLOSED          | 200       |
+| PATCH  | /sessions/{code}         | The host of that game, or an admin                | Send `status` (LOBBY to ACTIVE or CLOSED, ACTIVE to CLOSED) or `current_position` (the next question, Week 13) | 200       |
 | POST   | /sessions/{code}/players | Any account                                       | Join the game, or rejoin it (the same seat and stars come back)         | 201 / 200 |
 | GET    | /sessions/{code}/players | Anyone                                            | List the players: nicknames and stars only                              | 200       |
+
+### Gameplay (Week 13)
+
+| Method | Path                         | Who may call it                                   | Purpose                                                                    | Success |
+| ------ | ---------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------- | ------- |
+| PATCH  | /sessions/{code}             | The host of that game, or an admin                | `{ "current_position": n }` moves to the next question only                 | 200     |
+| GET    | /sessions/{code}/question    | A player seated in the game, its host, or an admin | The question on screen now and its choices. Never says which one is correct | 200     |
+| POST   | /sessions/{code}/answers     | A player seated in the game                       | Answer the current question: `{ "question_id": 12, "choice_id": 2 }`       | 201     |
+| GET    | /sessions/{code}/leaderboard | Anyone                                            | Ranked players, `?limit=` 1 to 50 (default 10)                              | 200     |
+
+How a game runs:
+- `PATCH { "status": "ACTIVE" }` starts the game: `current_position` becomes 1 and the question's clock (`question_started_at`) starts.
+- `PATCH { "current_position": n }` moves on. Only the next question is allowed: anything else answers 409 `NOT_NEXT_QUESTION`, and after the last question 409 `NO_MORE_QUESTIONS`. Each move restarts the clock.
+- `PATCH { "status": "CLOSED" }` ends the game. `GET /results` then lists it.
+
+`choice_id` is the choice's number in the list, counting from 1 (the first choice is 1). The server saves it as `answers.choice_index` (counting from 0).
+
+An answer is checked in this order:
+
+| Check                                        | Answer                        |
+| -------------------------------------------- | ----------------------------- |
+| The game is ACTIVE                           | 409 `SESSION_NOT_RUNNING`     |
+| The caller has a seat in this game           | 403 `FORBIDDEN`               |
+| `question_id` is the question on screen now  | 409 `NOT_CURRENT_QUESTION`    |
+| `choice_id` belongs to that question         | 400 `INVALID_CHOICE`          |
+| The player has not answered it yet           | 409 `ALREADY_ANSWERED`        |
+
+The answer is saved, and the player's stars are added with `increment()`, in one transaction. The database's `UNIQUE (player_id, question_id)` rule makes sure two answers sent at once are never both counted.
+
+The leaderboard ranks by stars. Equal stars share a rank: 1, 2, 2, 4.
+
+## Scoring
+
+The server decides the time and the score. An answer carries only `question_id` and `choice_id`; the server measures the time from `question_started_at` to the moment the answer arrives.
+
+```
+stars = round(100 × (1 − elapsed / (2 × time limit)))
+```
+
+- A correct answer at once earns 100 stars; a correct answer at the last moment earns 50. Example: limit 20 s, correct at 10 s = 75 stars.
+- A wrong answer, or an answer after the time limit, earns 0 stars. It still counts as answered.
+- The formula is `pointsFor(question, isCorrect, elapsedMs)` in `src/services/scoring.js`.
 
 ## What "completed" means in my game
 
