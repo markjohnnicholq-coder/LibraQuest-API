@@ -99,6 +99,44 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: Read the score from the database, not from memory. increment() runs total_stars = total_stars + n inside PostgreSQL, so two answers saved at the same moment cannot overwrite each other. The UNIQUE (player_id, question_id) rule makes the second of two identical answers fail, so it is never counted twice.
 
 ## M4 · Automated tests and server preparation
+- Dates worked: Dec 14, 2026 · Time spent: about 2 hours
+- Goal: Get the API ready for a real server (Render) and prove its rules with automated tests: fast unit tests for the rules, and HTTP tests for every module.
+- What I built:
+  - Server preparation (feature/deploy-prep):
+    - app.js trusts Render's proxy (trust proxy 1) and sends safe headers with helmet. crossOriginResourcePolicy is cross-origin, so cover pictures still load on another site.
+    - CORS allows only the addresses in CORS_ORIGINS. A request with no Origin header (curl, Postman, the Hub's server) is not a browser, so it is allowed.
+    - env.js accepts DATABASE_URL: when it is set, the five DB_ keys are not required. DB_SSL=true turns on SSL. database.js passes use_env_variable to sequelize-cli, and models/index.js connects with the URL.
+    - npm run start:render runs db:migrate, then scripts/create-admin.js, then the server. No seeders run on the server.
+    - render.yaml names the web service libraquest-api-quezon and the database libraquest-api-quezon-db (databaseName libraquest_db). JWT_SECRET is generateValue: true, and HUB_API_KEY, CORS_ORIGINS, ADMIN_SCHOOL_ID and ADMIN_PASSWORD are sync: false.
+    - The README has a Deployment (Render) section and rows for the new keys.
+  - Tests (feature/tests):
+    - Jest setup: npm test (jest --runInBand) and npm run test:coverage, plus the jest block with globalSetup and collectCoverageFrom. When NODE_ENV is test, env.js uses <DB_NAME>_test, and global-setup rebuilds that database before every run.
+    - Unit tests in tests/unit, using jest.mock so they never reach the database:
+      - scoring: 0 ms = 100, at the limit = 50, wrong = 0, 1 ms late = 0;
+      - gameplay.service: an answer from a player with no seat is refused, with expect(answerRepository.create).not.toHaveBeenCalled(); also the other checks in order, the transaction, and ties 1, 2, 2, 4;
+      - auth.service: an unknown school ID and a wrong password throw the same error;
+      - question.validator: two correct choices answer 400.
+    - HTTP tests in tests/api, one file per module (accounts, question sets, questions, sessions, gameplay). Each has a success case and the important 400, 401, 403, 404 and 409 failures. Each checks res.body.error.code, makes its own new rows, and ends with afterAll(() => sequelize.close()).
+    - The README has a "How to run the tests" section.
+- Evidence:
+  - PR #10 (feature/deploy-prep into main) and PR #11 (feature/tests into main).
+  - Commits df2c028, 16fd062, ccc00d1, c6cfdaf, c7b1cac, 1c2dca4, 86afa11 and 6f85629.
+  - npm run test:coverage: 85 tests in 11 files, all passing; 90.96% of lines.
+  - Local check with CHECK_WEEK=14: 44 passed, 0 failed, including K (tests) and L (CORS).
+  - Actions check on the branch: passed.
+- Production rehearsal: on my computer, with an empty database, DATABASE_URL and NODE_ENV=production, npm run start:render ran every migration, create-admin made the ADMIN 2099-0900 (user_id 1), and the server started.
+  - /health answered with the database "up", and the admin logged in.
+  - A demo account could not log in, which proves no seed data reached the "server".
+  - A CORS preflight from http://localhost:5173 got Access-Control-Allow-Origin back.
+- Problem I hit:
+  - During the rehearsal, create-admin said "Skipped" and the server could not start (EADDRINUSE). Later the check failed with "db:reset is for development only".
+  - The rule "two correct choices answer 400" lives in my question validator, not in a service, so a service unit test could not reach it.
+- How I solved it:
+  - $env: variables exist only in the PowerShell window where they are typed. I set them and ran start:render in the same window, after stopping the old server that held port 3001. Then I cleared NODE_ENV and DATABASE_URL before running the check, so it ran in development again. I also learned that the check starts its own API on port 3099, so npm run dev is not needed for it.
+  - question.validator.test.js runs the createRules chain on a fake request and calls the validate middleware, which throws the 400 VALIDATION_FAILED error. This needs no app and no database.
+- Decision I made and why: no seeders on the server. Every demo account shares the public password LibraQuest-2026, so seeding the live database would give anyone a working login. The only account on a fresh server is the admin from ADMIN_SCHOOL_ID and ADMIN_PASSWORD, which are typed into Render and never committed.
+- Changes to my design set: none to the tables. Two new optional settings, DATABASE_URL and DB_SSL, and the test database <DB_NAME>_test.
+- What I would explain to a classmate: CORS is a rule for browsers only. curl and Postman ignore it, so it does not protect /results: the X-Hub-Key does. A unit test with jest.mock proves a rule in milliseconds, and not.toHaveBeenCalled() proves that a refused request never reached the database.
 
 ## M5 · API documentation and deployment
 
