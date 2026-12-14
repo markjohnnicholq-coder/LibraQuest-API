@@ -49,7 +49,25 @@ npm run dev
 | HUB_API_KEY | dev-hub-key    | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
 | JWT_SECRET  | (64 random hex characters) | Signs every login token. Make it with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Never commit it. |
 | JWT_EXPIRES_IN | 1h          | How long a login token stays valid                                                            |
-| CORS_ORIGINS | http://localhost:5173 | The web addresses allowed to call this API from a browser                                |
+| CORS_ORIGINS | http://localhost:5173 | The web addresses allowed to call this API from a browser, separated by commas. Any other browser address gets no permission |
+| DATABASE_URL | (set by Render) | Server only: the whole database connection in one string. When it is set, the five DB_ keys are not needed |
+| DB_SSL      | false          | Server only: `true` when the database accepts only SSL connections                            |
+| ADMIN_SCHOOL_ID | (your choice) | Server only: the school ID of the first ADMIN, made by `scripts/create-admin.js`             |
+| ADMIN_PASSWORD | (your choice) | Server only: that admin's password, at least 12 characters. Never commit it                  |
+
+## Deployment (Render)
+
+`render.yaml` is a Render Blueprint: one free web service (`libraquest-api-quezon`) and one free PostgreSQL database (`libraquest-api-quezon-db`). Render sets `DATABASE_URL` and makes `JWT_SECRET` itself. It asks once for `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID` and `ADMIN_PASSWORD`, and none of them is written in the file.
+
+Render starts the API with `npm run start:render`:
+
+1. `sequelize-cli db:migrate` builds or updates the tables.
+2. `node scripts/create-admin.js` makes the first ADMIN from `ADMIN_SCHOOL_ID` and `ADMIN_PASSWORD`. It does nothing once that account exists.
+3. `node src/server.js` starts the API.
+
+No seeders run on the server. The demo accounts share a public password (`LibraQuest-2026`), which would open those accounts to anyone.
+
+The API trusts Render's proxy (`trust proxy`), sends safe headers with helmet, and answers CORS only for the addresses in `CORS_ORIGINS`.
 
 ## Endpoints (Hub Contract v1.2)
 
