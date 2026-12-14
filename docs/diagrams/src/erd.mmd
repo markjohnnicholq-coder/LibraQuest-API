@@ -1,0 +1,71 @@
+erDiagram
+  users ||--o{ question_sets : "hosts (host_id, RESTRICT)"
+  users ||--o{ game_sessions : "hosts (host_id, RESTRICT)"
+  users ||--o{ players : "has seats (user_id, RESTRICT)"
+  question_sets ||--o{ questions : "holds (set_id, CASCADE)"
+  question_sets ||--o{ game_sessions : "is played in (question_set_id, RESTRICT)"
+  game_sessions ||--o{ players : "seats (session_id, CASCADE)"
+  players ||--o{ answers : "gives (player_id, CASCADE)"
+  questions ||--o{ answers : "is answered by (question_id, CASCADE)"
+
+  users {
+    int user_id PK
+    varchar20 school_id UK "NOT NULL"
+    varchar100 full_name "NOT NULL"
+    varchar100 email UK "NOT NULL"
+    varchar20 role "PLAYER, HOST or ADMIN"
+    varchar60 password_hash "bcrypt, may be null"
+    timestamp created_at
+  }
+  question_sets {
+    int set_id PK
+    int host_id FK "users, may be null"
+    varchar80 title "NOT NULL"
+    text description
+    varchar50 subject
+    varchar20 grade_level
+    varchar255 cover_url
+    timestamp created_at
+  }
+  questions {
+    int question_id PK
+    int set_id FK "NOT NULL"
+    text question_text "NOT NULL"
+    varchar20 type "multiple_choice"
+    json choices "choice texts in order"
+    int correct_index "NOT NULL"
+    int time_limit_sec "default 30"
+    int position "1..n in the set"
+    timestamp created_at
+  }
+  game_sessions {
+    int session_id PK
+    int host_id FK "NOT NULL"
+    int question_set_id FK "NOT NULL"
+    varchar6 join_code UK "CHECK six digits"
+    varchar20 status "CHECK LOBBY, ACTIVE, CLOSED"
+    int current_position "question on screen"
+    timestamp question_started_at "the answer clock"
+    timestamp started_at
+    timestamp ended_at
+    timestamp created_at
+  }
+  players {
+    int player_id PK
+    int session_id FK "UK with user_id; UK with nickname"
+    int user_id FK "NOT NULL"
+    varchar16 nickname "NOT NULL"
+    int total_stars "CHECK >= 0"
+    timestamp finished_at "set = completed"
+    timestamp joined_at
+  }
+  answers {
+    int answer_id PK
+    int player_id FK "UK with question_id"
+    int question_id FK "NOT NULL"
+    int choice_index "NOT NULL"
+    float time_taken "seconds, measured by the server"
+    boolean correct
+    int stars_earned "CHECK >= 0"
+    timestamp created_at
+  }

@@ -1,0 +1,87 @@
+classDiagram
+  direction LR
+  class User {
+    +int user_id
+    +string school_id
+    +string full_name
+    +string email
+    +string role
+    -string password_hash
+  }
+  class QuestionSet {
+    +int set_id
+    +int host_id
+    +string title
+    +string subject
+    +string grade_level
+    +string cover_url
+  }
+  class Question {
+    +int question_id
+    +int set_id
+    +string question_text
+    +string[] choices
+    +int correct_index
+    +int time_limit_sec
+    +int position
+  }
+  class GameSession {
+    +int session_id
+    +int host_id
+    +int question_set_id
+    +string join_code
+    +string status
+    +int current_position
+    +Date question_started_at
+    +Date started_at
+    +Date ended_at
+  }
+  class Player {
+    +int player_id
+    +int session_id
+    +int user_id
+    +string nickname
+    +int total_stars
+    +Date finished_at
+  }
+  class Answer {
+    +int answer_id
+    +int player_id
+    +int question_id
+    +int choice_index
+    +float time_taken
+    +bool correct
+    +int stars_earned
+  }
+  class GameSessionService {
+    +create(questionSetId, user)
+    +get(code)
+    +update(code, changes, user)
+  }
+  class GameplayService {
+    +currentQuestion(code, user)
+    +answer(code, body, user)
+    +leaderboard(code, limit)
+    +rank(players)
+  }
+  class Scoring {
+    +BASE_STARS = 100
+    +pointsFor(question, isCorrect, elapsedMs)
+  }
+  class AuthService {
+    +register(data)
+    +login(schoolId, password)
+  }
+
+  User "1" --> "0..*" QuestionSet : hosts
+  User "1" --> "0..*" GameSession : hosts
+  User "1" --> "0..*" Player : seats
+  QuestionSet "1" *-- "0..*" Question : holds
+  QuestionSet "1" --> "0..*" GameSession : played in
+  GameSession "1" *-- "0..*" Player : seats
+  Player "1" *-- "0..*" Answer : gives
+  Question "1" --> "0..*" Answer : answered by
+  GameplayService ..> Scoring : uses
+  GameplayService ..> GameSessionService : finds the game
+  GameplayService ..> Answer : saves
+  AuthService ..> User : reads and creates
