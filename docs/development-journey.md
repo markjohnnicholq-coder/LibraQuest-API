@@ -60,6 +60,43 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: A column name cannot be sent to the database as a bound parameter the way a search word can. That is why ?sort= must be one of a fixed list (anything else is 400), while ?q= is passed safely as a parameter.
 
 ## M3 · Gameplay
+- Dates worked: Dec 14, 2026 · Time spent: about 2 hours
+- Goal: Make LibraQuest playable from start to finish, with the server deciding the time and the score, so that a whole game can be played and then read by the Library Game Hub from /results.
+- What I built:
+  - Database: the add-gameplay-to-sessions migration (game_sessions.current_position and game_sessions.question_started_at, both nullable). A new Answer model for the answers table I made in Week 10.
+  - Next question: PATCH /sessions/:code takes either status or current_position, never both (400).
+    - Starting the game (status ACTIVE) sets current_position = 1 and question_started_at = now.
+    - current_position may only be the next question: anything else answers 409 NOT_NEXT_QUESTION, and after the last question 409 NO_MORE_QUESTIONS. Each move restarts the clock.
+  - GET /sessions/:code/question: the question on screen and its choices, numbered from 1. It never sends correct_index. Only a seated player, the host or an admin may read it (403 otherwise).
+  - POST /sessions/:code/answers: the body is only { question_id, choice_id }. The checks run in the guide's order:
+    - the game is ACTIVE (409 SESSION_NOT_RUNNING);
+    - the caller has a seat (403);
+    - it is the current question (409 NOT_CURRENT_QUESTION);
+    - the choice belongs to it (400 INVALID_CHOICE).
+  - Saving an answer: the server measures the time from question_started_at. One transaction inserts the answer, adds the stars with increment(), and sets finished_at once the player has answered every question.
+  - Scoring: a pure pointsFor(question, isCorrect, elapsedMs) in src/services/scoring.js, stars = round(100 × (1 − elapsed / (2 × limit))). Wrong or late answers earn 0.
+  - GET /sessions/:code/leaderboard?limit=10: players ranked by stars, where equal stars share a rank (1, 2, 2, 4). It answers { data, meta: { limit, total } }.
+  - Postman: a "Play a whole game" folder of 33 requests (101 in all). It logs in, makes a set with 2 questions, creates a game, has two players join, and starts it. Then:
+    - every answer case: a correct answer, a second answer (409), a wrong choice (400), not the current question (409), the host answering (403) and a wrong answer;
+    - a skipped question (409), the next question, and next after the last (409);
+    - the leaderboard, the close, an answer after the close (409), and /results?since= with the Hub key.
+- Evidence:
+  - PR #8 (feature/gameplay into main).
+  - Commits e740432, d23cebf, be2fe69 and 866fc82.
+  - Actions check on the branch: 27 passed, 0 failed.
+- Problem I hit:
+  - The guide calls a running game RUNNING, and step 2 sets current_position, but my game_sessions table had neither a RUNNING status nor a current_position column.
+  - My choices have no ids: they are a JSON list inside each question, and the guide's answer body is { question_id, choice_id }.
+- How I solved it:
+  - My ACTIVE status is the guide's RUNNING; the Week 10 check constraint already allows LOBBY, ACTIVE and CLOSED, so I kept it. The migration adds current_position as well as question_started_at.
+  - choice_id is the choice's number in the list, counting from 1. The server saves it as answers.choice_index (counting from 0), so the answers table did not change.
+- Decision I made and why: the answer request carries no time at all. Anything a client sends can be edited, so the server keeps question_started_at and measures each answer itself. A late or wrong answer still counts as answered, so a player who answered every question completes the game even with mistakes.
+- Changes to my design set:
+  - game_sessions has two new columns: current_position and question_started_at.
+  - Every endpoint in my README endpoint tables exists, and none was dropped.
+  - PATCH /sessions/:code changed: it now also takes current_position.
+  - Three endpoints are new: /question, /answers and /leaderboard under /sessions/:code.
+- What I would explain to a classmate: Read the score from the database, not from memory. increment() runs total_stars = total_stars + n inside PostgreSQL, so two answers saved at the same moment cannot overwrite each other. The UNIQUE (player_id, question_id) rule makes the second of two identical answers fail, so it is never counted twice.
 
 ## M4 · Automated tests and server preparation
 
