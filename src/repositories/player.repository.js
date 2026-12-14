@@ -22,4 +22,22 @@ function create(data) {
   return Player.create(data);
 }
 
-module.exports = { findSeat, countBySession, listBySession, create };
+// Week 13 (M3): adds stars inside the database (total_stars = total_stars + n), so two
+// answers saved at the same moment never overwrite each other's stars.
+function addStars(playerId, stars, { transaction }) {
+  return Player.increment('total_stars', { by: stars, where: { player_id: playerId }, transaction });
+}
+
+// The player has answered every question: that is "completed" (README).
+function markFinished(playerId, { transaction }) {
+  return Player.update(
+    { finished_at: new Date() },
+    { where: { player_id: playerId, finished_at: null }, transaction }
+  );
+}
+
+function findById(playerId, { transaction }) {
+  return Player.findByPk(playerId, { transaction });
+}
+
+module.exports = { findSeat, countBySession, listBySession, create, addStars, markFinished, findById };
