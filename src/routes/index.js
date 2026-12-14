@@ -8,6 +8,7 @@ const router = Router();
 router.use('/health', require('./health.routes'));
 router.use('/game-info', require('./game-info.routes'));
 router.use('/results', require('./results.routes')); // kept from Week 10: guarded by X-Hub-Key, not by an account
+router.use(require('./docs.routes'));               // Week 15: /openapi.json and Swagger UI at /docs/
 
 // From here on, req.user says who is calling (or null).
 router.use(currentUser);
