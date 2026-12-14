@@ -16,6 +16,13 @@ const settings = {
   pool: { max: 10, min: 0, idle: 10000 },
 };
 
+// Week 14: on Render, connect with the one DATABASE_URL instead of the five DB_ keys.
+// sequelize-cli reads use_env_variable; src/models/index.js does the same.
+if (env.db.url) settings.use_env_variable = 'DATABASE_URL';
+
+// Week 14: DB_SSL=true when the database only accepts encrypted connections.
+if (env.db.ssl) settings.dialectOptions = { ssl: { require: true, rejectUnauthorized: false } };
+
 module.exports = {
   development: settings,
   test: settings,
