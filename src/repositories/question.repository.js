@@ -47,4 +47,13 @@ function renumber(setId, { transaction }) {
   );
 }
 
-module.exports = { findInSet, listBySet, maxPosition, create, update, remove, renumber };
+// Week 13 (M3): how many questions a game will ask, and the one at a position.
+function countBySet(setId, options = {}) {
+  return Question.count({ where: { set_id: setId }, ...options });
+}
+
+function findAtPosition(setId, position) {
+  return Question.findOne({ where: { set_id: setId, position } });
+}
+
+module.exports = { findInSet, listBySet, maxPosition, create, update, remove, renumber, countBySet, findAtPosition };

@@ -8,6 +8,8 @@ function toJson(gameSession) {
     code: gameSession.join_code,
     status: gameSession.status,
     question_set_id: gameSession.question_set_id,
+    current_position: gameSession.current_position,
+    question_started_at: gameSession.question_started_at,
     started_at: gameSession.started_at,
     ended_at: gameSession.ended_at,
     created_at: gameSession.created_at,
@@ -26,11 +28,12 @@ async function get(req, res) {
   res.status(200).json(toJson(gameSession));
 }
 
-async function changeStatus(req, res) {
+// PATCH: a new status, or the next question (Week 13).
+async function update(req, res) {
   const { code } = matchedData(req, { locations: ['params'] });
-  const { status } = matchedData(req, { locations: ['body'] });
-  const gameSession = await gameSessionService.changeStatus(code, status, req.user);
+  const changes = matchedData(req, { locations: ['body'] });
+  const gameSession = await gameSessionService.update(code, changes, req.user);
   res.status(200).json(toJson(gameSession));
 }
 
-module.exports = { create, get, changeStatus };
+module.exports = { create, get, update };
