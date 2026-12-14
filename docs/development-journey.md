@@ -16,7 +16,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   - Constraint map: a taken school ID answers 409 SCHOOL_ID_TAKEN, and a taken email answers 409 EMAIL_TAKEN.
   - Postman: the Week 12 collection, with a "Log in (run this folder first)" folder that saves the tokens and an "Accounts" folder. Every Week 11 request now sends Authorization: Bearer instead of X-Demo-User.
 - Evidence:
-  - PR #4 (feature/auth into main).
+  - [PR #4](https://github.com/markjohnnicholq-coder/LibraQuest-API/pull/4) (feature/auth into main).
   - Commits 157a7ed, ba45b2f, 0655ff8, 3e6189c, 9fb24f9 and 24ba647.
   - npm run check: every H line passes, and the collection runs 47 requests and 98 tests with 0 failed on a fresh database.
 - Problem I hit:
@@ -46,7 +46,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   - Upload: PUT /question-sets/:id/cover with the kit's uploadCover (one PNG or JPEG, at most 1 MB, a file name the server chooses). The upload is removed again when the caller is not the owner. /uploads is served with express.static.
   - Postman: the Week 13 collection, with a "Question bank" folder of 21 requests (68 in all). It covers paging, empty search, bad sort, include, two correct choices, a player adding a question, a set in use, and good, wrong-type and too-big uploads.
 - Evidence:
-  - PR #6 (feature/question-bank into main).
+  - [PR #6](https://github.com/markjohnnicholq-coder/LibraQuest-API/pull/6) (feature/question-bank into main).
   - Commits 2b00732, 1b63d58, f447d02, af79ca6, 3a0dd6d and 59cc2be.
   - Actions check on the branch: 27 passed, 0 failed.
 - Problem I hit:
@@ -81,7 +81,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
     - a skipped question (409), the next question, and next after the last (409);
     - the leaderboard, the close, an answer after the close (409), and /results?since= with the Hub key.
 - Evidence:
-  - PR #8 (feature/gameplay into main).
+  - [PR #8](https://github.com/markjohnnicholq-coder/LibraQuest-API/pull/8) (feature/gameplay into main).
   - Commits e740432, d23cebf, be2fe69 and 866fc82.
   - Actions check on the branch: 27 passed, 0 failed.
 - Problem I hit:
@@ -119,7 +119,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
     - HTTP tests in tests/api, one file per module (accounts, question sets, questions, sessions, gameplay). Each has a success case and the important 400, 401, 403, 404 and 409 failures. Each checks res.body.error.code, makes its own new rows, and ends with afterAll(() => sequelize.close()).
     - The README has a "How to run the tests" section.
 - Evidence:
-  - PR #10 (feature/deploy-prep into main) and PR #11 (feature/tests into main).
+  - [PR #10](https://github.com/markjohnnicholq-coder/LibraQuest-API/pull/10) (feature/deploy-prep into main) and [PR #11](https://github.com/markjohnnicholq-coder/LibraQuest-API/pull/11) (feature/tests into main).
   - Commits df2c028, 16fd062, ccc00d1, c6cfdaf, c7b1cac, 1c2dca4, 86afa11 and 6f85629.
   - npm run test:coverage: 85 tests in 11 files, all passing; 90.96% of lines.
   - Local check with CHECK_WEEK=14: 44 passed, 0 failed, including K (tests) and L (CORS).
@@ -156,7 +156,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
     - The environment file keeps adminSchoolId, adminPassword and hubKey empty: they are typed only in Postman.
   - README: the check badge, the "Live API:" line, a link to /docs/, and a "Deploying to Render" section with the steps, the free-plan limits and the troubleshooting table.
 - Evidence:
-  - PR #13 (feature/api-docs into main) and PR #14 (feature/deploy into main).
+  - [PR #13](https://github.com/markjohnnicholq-coder/LibraQuest-API/pull/13) (feature/api-docs into main) and [PR #14](https://github.com/markjohnnicholq-coder/LibraQuest-API/pull/14) (feature/deploy into main).
   - Commits 5da0862, d42e844, 04f4030, 699f6d0 and 4f5d9f9.
   - The Live server folder on Render: 19 requests, 29 tests, 0 failed. Game 288726 was played, closed and listed by /results.
   - Actions check on main after PR #14: passed.
@@ -194,7 +194,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   - docs/diagrams: use case, class, sequence (one answer through every layer), activity (a whole game), ERD and architecture. Each PNG is rendered from a Mermaid source kept in docs/diagrams/src, so a diagram can be changed and drawn again.
   - CHANGELOG.md: 0.1.0 (Weeks 10-11), 0.2.0 (Week 12), 0.3.0 (Week 13), 0.4.0 (Week 14) and 1.0.0 (Weeks 15-16), newest first. The README links every portfolio document.
 - Evidence:
-  - PR #16 (feature/portfolio into main), commits f4fc2ac, 2087d5f, 4f1cf70, 28977b3 and 7b33db0.
+  - [PR #16](https://github.com/markjohnnicholq-coder/LibraQuest-API/pull/16) (feature/portfolio into main), commits f4fc2ac, 2087d5f, 4f1cf70, 28977b3 and 7b33db0.
   - Tag v1.0.0 and the release "v1.0.0 SE1 final", made from the terminal with `gh release create` and the 1.0.0 CHANGELOG entry as its notes.
   - Local check with CHECK_WEEK=16 on main: 54 passed, 0 failed, A to O.
     - O: the five documents, no placeholders left, the data dictionary covers all 6 tables, and the six diagrams.
@@ -228,7 +228,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   - GitHub Actions run 49292646504 on main (A to G, 26 passed), and a live smoke test on Render: /health after sleeping, /game-info, then the Live server folder with the Postman CLI (19 requests, 29 assertions, 0 failed), and the live /results with ranks and a podium.
   - A defect log of five defects with their causes, fixes and commits, a results summary and an honest conclusion.
 - Evidence:
-  - PR #18 (docs/test-report into main), commit 64283bd.
+  - [PR #18](https://github.com/markjohnnicholq-coder/LibraQuest-API/pull/18) (docs/test-report into main), commit 64283bd.
   - Every number in the report comes from my own run on Dec 14, 2026: the screenshots S3.1 to S10.2, the newman JSON report and the coverage table.
 - Problem I hit:
   - In Swagger UI, my protected requests answered 401: first Authorize was never saved, then I pasted my school ID instead of the token.
