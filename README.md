@@ -1,7 +1,13 @@
 # LibraQuest API
 
+[![CS 313 check](https://github.com/markjohnnicholq-coder/LibraQuest-API/actions/workflows/check.yml/badge.svg)](https://github.com/markjohnnicholq-coder/LibraQuest-API/actions/workflows/check.yml)
+
 Backend API for **LibraQuest**, a tournament game for the SorSU Bulan Campus library.
 CS 313 Software Engineering 1, A.Y. 2026-2027.
+
+Live API: https://libraquest-api-quezon.onrender.com/api/v1
+
+API documentation (Swagger UI): [https://libraquest-api-quezon.onrender.com/api/v1/docs/](https://libraquest-api-quezon.onrender.com/api/v1/docs/). The OpenAPI document is at `/api/v1/openapi.json`. On your own computer, use `http://localhost:3001/api/v1/docs/`.
 
 - Developer: Mark John Nichol R. Quezon (markjohnnicholq-coder), BSCS 3-2
 - Group and game concept: LibraQuest
@@ -68,6 +74,41 @@ Render starts the API with `npm run start:render`:
 No seeders run on the server. The demo accounts share a public password (`LibraQuest-2026`), which would open those accounts to anyone.
 
 The API trusts Render's proxy (`trust proxy`), sends safe headers with helmet, and answers CORS only for the addresses in `CORS_ORIGINS`.
+
+## Deploying to Render
+
+The live API runs on Render's free plan from `render.yaml`.
+
+1. On render.com, sign in with GitHub, then **New → Blueprint**, and choose this repository (branch `main`).
+2. Type the four `sync: false` values:
+   - `HUB_API_KEY`: a long random value, made with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+   - `CORS_ORIGINS`: the browser addresses allowed to call the API.
+   - `ADMIN_SCHOOL_ID` and `ADMIN_PASSWORD`: the first admin; the password must be at least 12 characters.
+
+   Keep the key and the password in your own notes, never in a file in this repository.
+3. Click **Apply** and watch the logs: the migrations run, `create-admin` makes the admin, and the API starts.
+4. Open `https://libraquest-api-quezon.onrender.com/api/v1/health`. It must show `"database": "up"`.
+5. Every push to `main` deploys again.
+
+To check the live API from Postman:
+1. Import `postman/environments/Render.postman_environment.json`.
+2. Type `adminSchoolId`, `adminPassword` and `hubKey` in that environment.
+3. Run the **Live server** folder. It logs in as the admin, registers a host and two players, promotes the host, plays one short game, and reads `/results` with the Hub key.
+
+Free plan limits:
+- The service sleeps after 15 minutes without requests. The first request after that takes about a minute.
+- The free PostgreSQL database expires 30 days after it was created. Mine was created on 2026-12-14, so it expires around 2027-01-13.
+- The disk is not kept. Uploaded cover pictures vanish when the service restarts.
+- Render gives the `PORT`, and the API reads it.
+
+When something goes wrong, the deploy log usually says why:
+
+| Deploy log says                          | Fix                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------- |
+| Missing required .env keys: ...          | Add the value in the service's Environment tab, then Manual Deploy        |
+| ECONNREFUSED 127.0.0.1:5432              | The config ignores DATABASE_URL (see `src/config/database.js`)           |
+| sequelize-cli: not found                 | It must be in `dependencies`, not `devDependencies`                       |
+| Check line N: no answer within 2 minutes | The service is asleep or crashed: open the Render logs, wake it, push again |
 
 ## Endpoints (Hub Contract v1.2)
 
