@@ -1,0 +1,19 @@
+flowchart TD
+  start([Start]) --> a1["Host logs in: POST /auth/login"]
+  a1 --> a2["Host makes a question set and its questions"]
+  a2 --> a3["Host creates a game: POST /sessions<br/>status LOBBY, six-digit join code"]
+  a3 --> a4["Players log in and join with the code<br/>POST /sessions/:code/players"]
+  a4 --> d1{"Host starts?"}
+  d1 -- "not yet" --> a4
+  d1 -- "PATCH status ACTIVE" --> a5["current_position = 1<br/>question_started_at = now"]
+  a5 --> a6["Players read GET /sessions/:code/question"]
+  a6 --> a7["Each player answers once<br/>POST /sessions/:code/answers"]
+  a7 --> a8["Server measures the time and adds stars<br/>in one transaction"]
+  a8 --> d2{"Last question?"}
+  d2 -- "no: PATCH current_position + 1" --> a9["Next question, clock restarts"]
+  a9 --> a6
+  d2 -- "yes" --> a10["Players who answered every question<br/>are completed (finished_at)"]
+  a10 --> a11["Everyone sees GET /sessions/:code/leaderboard"]
+  a11 --> a12["Host closes: PATCH status CLOSED<br/>ended_at = now"]
+  a12 --> a13["Library Game Hub reads GET /results<br/>with X-Hub-Key, ranks and podium"]
+  a13 --> stop([End])

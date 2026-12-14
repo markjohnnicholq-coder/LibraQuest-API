@@ -1,0 +1,40 @@
+flowchart LR
+  player(["Player"])
+  host(["Host"])
+  admin(["Admin"])
+  hub(["Library Game Hub"])
+
+  subgraph api["LibraQuest API"]
+    direction TB
+    uc1(["Register and log in"])
+    uc2(["Join or rejoin a game with the join code"])
+    uc3(["Read the current question"])
+    uc4(["Answer the current question"])
+    uc5(["See the leaderboard and the players"])
+    uc6(["Manage question sets and their cover"])
+    uc7(["Manage the questions of a set"])
+    uc8(["Create a game and get the join code"])
+    uc9(["Start, move to the next question, close"])
+    uc10(["List accounts and change roles"])
+    uc11(["Read finished games: GET /results"])
+    uc12(["Check health and game info"])
+  end
+
+  player --- uc1
+  player --- uc2
+  player --- uc3
+  player --- uc4
+  player --- uc5
+  host --- uc1
+  host --- uc6
+  host --- uc7
+  host --- uc8
+  host --- uc9
+  host --- uc3
+  host --- uc5
+  admin --- uc1
+  admin --- uc10
+  admin --- uc6
+  admin --- uc9
+  hub --- uc11
+  hub --- uc12

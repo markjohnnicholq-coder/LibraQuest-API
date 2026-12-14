@@ -1,0 +1,47 @@
+sequenceDiagram
+  autonumber
+  actor P as Player (phone)
+  participant MW as helmet, cors, json
+  participant CU as currentUser + requireUser
+  participant V as answerRules + validate
+  participant C as gameplay.controller
+  participant S as gameplay.service
+  participant R as repositories
+  participant DB as PostgreSQL
+
+  P->>MW: POST /api/v1/sessions/482913/answers {question_id, choice_id}
+  MW->>CU: Authorization: Bearer token
+  CU->>DB: read the account fresh (user_id from the token)
+  alt no token or a bad token
+    CU-->>P: 401 AUTH_REQUIRED / INVALID_TOKEN
+  end
+  CU->>V: req.user
+  alt a field is missing or not a whole number
+    V-->>P: 400 VALIDATION_FAILED
+  end
+  V->>C: matchedData
+  C->>S: answer(code, body, user)
+  Note over S: receivedAt = Date.now() (the server's clock)
+  S->>R: find the game by join code
+  alt not ACTIVE
+    S-->>P: 409 SESSION_NOT_RUNNING
+  end
+  S->>R: findSeat(session, user)
+  alt no seat
+    S-->>P: 403 FORBIDDEN
+  end
+  S->>R: findAtPosition(set, current_position)
+  alt not the current question / choice not in the list
+    S-->>P: 409 NOT_CURRENT_QUESTION / 400 INVALID_CHOICE
+  end
+  Note over S: elapsed = receivedAt - question_started_at<br/>points = pointsFor(question, correct, elapsed)
+  S->>DB: BEGIN
+  S->>R: insert answer
+  alt UNIQUE (player_id, question_id) broken
+    DB-->>P: ROLLBACK, 409 ALREADY_ANSWERED
+  end
+  S->>R: increment total_stars by points
+  S->>R: count answers, and set finished_at when all are answered
+  S->>DB: COMMIT
+  S-->>C: {correct, points, score, completed}
+  C-->>P: 201 Created

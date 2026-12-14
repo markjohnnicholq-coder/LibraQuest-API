@@ -1,0 +1,31 @@
+flowchart TB
+  subgraph clients["Clients"]
+    web["SE2 web or phone app<br/>(origin listed in CORS_ORIGINS)"]
+    pm["Postman / curl"]
+    hubc["Library Game Hub<br/>(X-Hub-Key)"]
+  end
+
+  subgraph render["Render web service: libraquest-api-quezon (Node.js 22, Express 5)"]
+    direction TB
+    mw["Middleware: trust proxy, morgan, helmet, cors, express.json"]
+    pub["Open routes: /health, /game-info, /results (hubKey), /openapi.json, /docs (Swagger UI)"]
+    cu["currentUser: Bearer token to req.user"]
+    rt["Routes + requireUser(roles)"]
+    va["Validators (express-validator) + validate"]
+    co["Controllers: HTTP in and out, toJson"]
+    se["Services: the game rules, transactions, pointsFor"]
+    re["Repositories: the only code that queries"]
+    mo["Sequelize models"]
+    eh["notFound + errorHandler: one error shape, constraint-map"]
+    mw --> pub
+    mw --> cu --> rt --> va --> co --> se --> re --> mo
+    co -.-> eh
+    se -.-> eh
+  end
+
+  db[("Render PostgreSQL 16<br/>libraquest-api-quezon-db<br/>6 tables")]
+  web --> mw
+  pm --> mw
+  hubc --> mw
+  mo --> db
+  pub --> db
