@@ -20,6 +20,7 @@ API documentation (Swagger UI): [https://libraquest-api-quezon.onrender.com/api/
 - [User guide](docs/user-guide.md): steps for players, hosts, admins and the Library Game Hub
 - [SE2 handoff](docs/se2-handoff.md): connecting a frontend, screens and endpoints, the backlog
 - [Diagrams](docs/diagrams/README.md): use case, class, sequence, activity, ERD and architecture
+- [Test report](docs/test-report.pdf): the Week 17 report, proving the API works with eight tools
 - [Changelog](CHANGELOG.md) and [development journey](docs/development-journey.md)
 
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.

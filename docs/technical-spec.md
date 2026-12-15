@@ -76,7 +76,7 @@ The database enforces these rules by itself, even if the code has a bug. `src/er
 
 ## 5. Quality
 
-- **Jest:** 88 tests in 12 files, all passing; they run 92.48% of the lines in `src` (`npm run test:coverage`).
+- **Jest:** 95 tests in 13 files, all passing; they run 95.98% of the lines in `src` (`npm run test:coverage`). The Week 17 test report found the gaps (another host reading or deleting a set, the cover upload, `/game-info`, the admin account list), and tests were added for each.
   - Unit tests (`tests/unit`) use `jest.mock` and need no database. They cover scoring (`pointsFor` at 0 ms, at the limit, wrong, 1 ms late), the gameplay rules in their order (an answer without a seat is refused and nothing is saved), the same login error for both failures, and the "exactly one correct choice" rule.
   - HTTP tests (`tests/api`, supertest) send real requests to the test database `libraquest_db_test`, one file per module plus the Hub and docs. Each checks `res.body.error.code`.
 - **Postman:** one collection, "LibraQuest API - Week 13", with 120 requests and 234 tests, and 0 failures on a fresh database. Its folders cover every module, a whole game, and a "Live server" folder that also runs on Render (19 requests, 29 tests, 0 failed).

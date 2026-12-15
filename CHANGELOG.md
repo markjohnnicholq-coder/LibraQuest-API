@@ -2,6 +2,11 @@
 
 All notable changes, newest first.
 
+## Unreleased (Week 17): the test report and the tests it asked for
+- `docs/test-report.pdf`: the CS313 Test Report, eight tools, from commit 74b89ad.
+- Development journey: every Evidence line links its pull request.
+- New HTTP tests for the gaps the report's coverage analysis found: another host may not read or delete a set; the cover upload (saved, replaced, and deleted again when another host sends it); `GET /game-info`; the admin account list. Jest: 95 tests in 13 files, 95.98% of lines.
+
 ## 1.0.0 (Weeks 15 to 16): API documentation, deployment and the SE1 portfolio
 - OpenAPI 3 document for all 26 operations (`src/docs/openapi.yaml`), served as `GET /openapi.json`, with Swagger UI at `/docs/`.
 - Live on Render: https://libraquest-api-quezon.onrender.com/api/v1, from the `render.yaml` Blueprint.
