@@ -84,6 +84,23 @@ test('another host may not change it: 403 FORBIDDEN', async () => {
   expect(res.body.error.code).toBe('FORBIDDEN');
 });
 
+// Week 17 (test report, section 7): the owner rule on reading and deleting never ran in Jest.
+test('another host may not read it: 403 FORBIDDEN', async () => {
+  const set = await newSet();
+  const res = await request(app).get(`/api/v1/question-sets/${set.id}`).set('Authorization', otherHost);
+  expect(res.status).toBe(403);
+  expect(res.body.error.code).toBe('FORBIDDEN');
+});
+
+test('another host may not delete it: 403 FORBIDDEN, and the set is still there', async () => {
+  const set = await newSet();
+  const del = await request(app).delete(`/api/v1/question-sets/${set.id}`).set('Authorization', otherHost);
+  expect(del.status).toBe(403);
+  expect(del.body.error.code).toBe('FORBIDDEN');
+  const still = await request(app).get(`/api/v1/question-sets/${set.id}`).set('Authorization', host);
+  expect(still.status).toBe(200);
+});
+
 test('the owner deletes an unused set: 204, then 404', async () => {
   const set = await newSet();
   const del = await request(app).delete(`/api/v1/question-sets/${set.id}`).set('Authorization', host);
