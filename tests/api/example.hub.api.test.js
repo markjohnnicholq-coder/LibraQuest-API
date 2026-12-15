@@ -11,6 +11,13 @@ test('GET /health answers 200 with the database up', async () => {
   expect(res.body.database).toBe('up');
 });
 
+// Week 17 (test report, section 7): /game-info was the least covered file.
+test('GET /game-info describes my build', async () => {
+  const res = await request(app).get('/api/v1/game-info');
+  expect(res.status).toBe(200);
+  expect(res.body).toMatchObject({ slug: 'libraquest-api', developer: 'markjohnnicholq-coder', version: require('../../package.json').version });
+});
+
 test('an unknown address answers 404 in the error format', async () => {
   const res = await request(app).get('/api/v1/nowhere');
   expect(res.status).toBe(404);
