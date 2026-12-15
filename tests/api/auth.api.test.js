@@ -78,6 +78,14 @@ describe('/users (admins only)', () => {
     expect(res.body.error.code).toBe('FORBIDDEN');
   });
 
+  // Week 17 (test report, section 7): listing the accounts never ran in Jest.
+  test('the admin lists every account, without password hashes', async () => {
+    const res = await request(app).get('/api/v1/users').set('Authorization', await bearer('2099-0008'));
+    expect(res.status).toBe(200);
+    expect(res.body.map((u) => u.school_id)).toEqual(expect.arrayContaining(['2099-0001', '2099-0008']));
+    expect(res.body.every((u) => u.password_hash === undefined)).toBe(true);
+  });
+
   test('the admin makes a new account a HOST', async () => {
     const made = await request(app).post('/api/v1/auth/register').send(newAccount());
     const res = await request(app)
